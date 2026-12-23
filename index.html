@@ -54,6 +54,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ],
   "sameAs": [
     "https://www.instagram.com/mango_olya_lingeri/",
+    "https://www.youtube.com/@mango_bilyzna",
     "https://www.facebook.com/ol.ga.tarasova.449868",
     "https://g.page/r/CUvGEdAAMeq4EBM"
   ]
@@ -95,10 +96,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .logo-mark { font-family: 'Fraunces', serif; font-size: 22px; letter-spacing: 0.08em; }
   .logo-mark span { display: block; font-family: 'Karla', sans-serif; font-size: 10px; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
   .header-icons { display: flex; gap: 16px; }
-  .header-icons a { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all .2s; }
-  .header-icons a:hover { background: var(--wine); color: var(--paper); border-color: var(--wine); }
-  .header-icons a.ig-icon { background: linear-gradient(135deg, #f7b267, #dc5c82 46%, #6e5ef7); color: #fff; border: none; }
-  .header-icons a.ig-icon:hover { opacity: .85; background: linear-gradient(135deg, #f7b267, #dc5c82 46%, #6e5ef7); }
+  .header-icons a { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all .2s; }
   .btn-insta { background: linear-gradient(135deg, #f7b267, #dc5c82 46%, #6e5ef7); color: #fff; }
 
   /* ===== HERO ===== */
@@ -247,6 +245,92 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .instagram-widget-wrapper.widget-fallback-active .elfsight-app-939efd3d-ab40-4a1b-8ea6-fce18e0f5e96 { display: none; }
   .instagram-widget-fallback p { color: var(--muted); margin-bottom: 20px; }
 
+  /* ===== YOUTUBE SHORTS ===== */
+  .shorts-section { padding: 10px 6vw 90px; text-align: center; }
+  .shorts-track {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    padding: 4px 4px 16px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(124,45,66,0.28) transparent;
+  }
+  .shorts-track::-webkit-scrollbar { height: 6px; }
+  .shorts-track::-webkit-scrollbar-track { background: transparent; }
+  .shorts-track::-webkit-scrollbar-thumb { background: rgba(124,45,66,0.28); border-radius: 999px; }
+
+  .short-card {
+    position: relative;
+    flex: 0 0 212px;
+    aspect-ratio: 9 / 16;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 34px rgba(33,18,25,0.12);
+    scroll-snap-align: start;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .short-card:hover { transform: translateY(-4px); box-shadow: 0 22px 44px rgba(33,18,25,0.18); }
+  .short-card.is-playing { transform: none; }
+
+  .short-trigger {
+    position: relative; display: block; width: 100%; height: 100%;
+    border: 0; padding: 0; margin: 0; background: none;
+    cursor: pointer; text-align: left; color: inherit;
+  }
+  .short-trigger img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .45s ease;
+  }
+  .short-card:hover .short-trigger img { transform: scale(1.05); }
+
+  .short-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(124,45,66,0.9);
+    border: 2px solid rgba(251,247,244,0.85);
+    color: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; padding-left: 3px;
+    box-shadow: 0 12px 26px rgba(33,18,25,0.35);
+    transition: transform .2s ease, background .2s ease;
+  }
+  .short-trigger:hover .short-play,
+  .short-trigger:focus-visible .short-play {
+    transform: translate(-50%, -50%) scale(1.08);
+    background: var(--wine-deep);
+  }
+  .short-trigger:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+  .short-caption {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 52%, rgba(33,18,25,0.84) 100%);
+    display: flex; align-items: flex-end; padding: 14px;
+    pointer-events: none;
+  }
+  .short-caption span {
+    font-family: 'Karla', sans-serif; font-size: 13px; font-weight: 700; line-height: 1.35;
+    color: var(--paper); text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  .short-card iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+  }
+
+  .shorts-footer { margin-top: 26px; }
+  .shorts-footer .btn-o { background: #fff; transition: all .2s ease; }
+  .shorts-footer .btn-o:hover { background: var(--wine); color: var(--paper); border-color: var(--wine); }
+
+  @media (max-width: 720px) {
+    .shorts-track { gap: 12px; scrollbar-width: none; }
+    .shorts-track::-webkit-scrollbar { display: none; }
+    .short-card { flex-basis: min(64vw, 224px); }
+  }
+
   /* ===== FOOTER ===== */
   footer.site-footer { background: #0a0a0a; color: #777777; text-align: center; padding: 30px 20px; font-size: 13px; letter-spacing: 0.05em; border-top: 1px solid #1f1f1f; }
   footer.site-footer .fname { font-family: 'Fraunces', serif; font-style: italic; color: var(--gold); font-size: 18px; margin-bottom: 8px; }
@@ -262,27 +346,126 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   /* ===== ПОДАРУНКОВИЙ СЕРТИФІКАТ ===== */
   .cert-section { padding: 0 6vw 100px; }
   .cert-card {
-    max-width: 1000px; margin: 0 auto;
-    display: flex; align-items: center; gap: 50px;
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; gap: 36px;
     background: #fff; border: 1px solid var(--line); border-radius: 6px;
     box-shadow: 0 20px 50px rgba(33,18,25,0.1);
     overflow: hidden;
   }
-  .cert-image { flex: 1; min-width: 45%; align-self: stretch; }
-  .cert-image img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 340px; }
-  .cert-content { flex: 1; padding: 20px 50px 20px 10px; }
-  .cert-content h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(26px, 3vw, 36px); margin-bottom: 14px; }
-  .cert-content p { color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 400px; margin-bottom: 26px; }
+  .cert-image {
+    position: relative; flex: 0 1 34%; align-self: stretch; overflow: hidden;
+  }
+  .cert-image img {
+    width: 100%; height: 100%; object-fit: cover; display: block; min-height: 360px;
+    transition: transform .65s ease;
+  }
+  .cert-image::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 22%, rgba(232,200,140,0.45) 48%, rgba(255,248,235,0.55) 52%, transparent 78%);
+    transform: translateX(-130%) skewX(-12deg);
+    transition: transform .9s cubic-bezier(.22,1,.36,1);
+    pointer-events: none;
+  }
+  .cert-card:hover .cert-image::after { transform: translateX(130%) skewX(-12deg); }
+  .cert-card:hover .cert-image img { transform: scale(1.03); }
 
-  @media (max-width: 780px) {
-    .cert-card { flex-direction: column; }
-    .cert-image img { min-height: 260px; }
-    .cert-content { padding: 30px 24px 40px; text-align: center; }
+  .cert-content { flex: 1; padding: 32px 0; min-width: 0; }
+  .cert-content h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(26px, 2.8vw, 34px); margin-bottom: 12px; }
+  .cert-content p { color: var(--muted); font-size: 15px; line-height: 1.65; max-width: 420px; margin-bottom: 20px; }
+
+  .cert-amounts {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 22px;
+  }
+  .cert-amount-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(124,45,66,0.28);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .cert-amount-btn:hover {
+    border-color: var(--gold);
+    background: #fff;
+    transform: translateY(-1px);
+  }
+  .cert-amount-btn.active {
+    background: var(--wine);
+    border-color: var(--wine);
+    color: var(--paper);
+    box-shadow: 0 6px 16px rgba(124,45,66,0.22);
+  }
+  .cert-amount-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .cert-video {
+    flex: 0 0 220px;
+    padding: 24px 28px 24px 0;
+  }
+  .cert-video .short-card {
+    width: 100%;
+    max-width: 220px;
+    flex: none;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 960px) {
+    .cert-card { flex-direction: column; gap: 0; }
+    .cert-image { width: 100%; flex: none; }
+    .cert-image img { min-height: 250px; max-height: 320px; }
+    .cert-content { padding: 28px 24px 20px; text-align: center; }
+    .cert-content .eyebrow { justify-content: center; }
     .cert-content p { margin-left: auto; margin-right: auto; }
+    .cert-amounts { justify-content: center; }
+    .cert-video { flex: none; width: 100%; padding: 4px 24px 32px; }
+    .cert-video .short-card { max-width: 235px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cert-image::after, .cert-image img { transition: none; }
+    .cert-card:hover .cert-image::after { transform: translateX(-130%) skewX(-12deg); }
+    .cert-card:hover .cert-image img { transform: none; }
+  }
+
+  /* ===== HERO LIVE STATUS ===== */
+  .shop-status-wrap { margin: 0 0 14px; }
+  .shop-live-status {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255,248,240,0.09);
+    border: 1px solid rgba(232,200,140,0.28);
+    color: #fff6f0;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .shop-live-status:empty { display: none; }
+  .shop-live-status .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .shop-live-status.is-open .status-dot {
+    background: #4ade80;
+    box-shadow: 0 0 0 0 rgba(74,222,128,0.65);
+    animation: mangoStatusPulse 2.2s infinite;
+  }
+  .shop-live-status.is-closed .status-dot {
+    background: #c59b5f;
+    opacity: .8;
+  }
+  @keyframes mangoStatusPulse {
+    0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.65); }
+    70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+    100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shop-live-status.is-open .status-dot { animation: none; }
   }
 
   /* ===== CONTACT / VISIT SECTION ===== */
   .visit-section { padding: 0 6vw 100px; }
+  #about-mango { scroll-margin-top: 84px; }
+  #visit-mango { scroll-margin-top: 116px; }
   .visit-card-wrap { position: relative; max-width: 1100px; margin: 0 auto; }
   .visit-pin {
     position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
@@ -569,7 +752,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 /* Royal cinematic motion, layered over existing shop layout */
 .hero{overflow:hidden}.hero .eyebrow,.hero h1,.hero .desc,.hero .hero-actions,.hero .hero-meta{animation:mangoRise .95s cubic-bezier(.22,1,.36,1) both}.hero h1{animation-delay:.12s}.hero .desc{animation-delay:.24s}.hero .hero-actions{animation-delay:.36s}.hero .hero-meta{animation-delay:.48s}.hero h1 em{color:#e6c78b;font-weight:400}.hero-visual .frame{overflow:hidden;animation:mangoReveal 1.4s cubic-bezier(.22,1,.36,1) both}.hero-visual img{animation:mangoPhoto 1.8s cubic-bezier(.22,1,.36,1) both;transition:transform 1.2s ease}.hero-visual .frame:hover img{transform:scale(1.045)}.bento-tile img{transition:transform .9s cubic-bezier(.22,1,.36,1)}.bento-tile:hover img{transform:scale(1.06)}.mango-cinematic-enter{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}.mango-cinematic-enter.mango-cinematic-visible{opacity:1;transform:none}@keyframes mangoRise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}@keyframes mangoReveal{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}@keyframes mangoPhoto{from{transform:scale(1.09)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.hero .eyebrow,.hero h1,.hero .desc,.hero .hero-actions,.hero .hero-meta,.hero-visual .frame,.hero-visual img{animation:none!important}.mango-cinematic-enter{opacity:1!important;transform:none!important;transition:none!important}.bento-tile img{transition:none!important}}
 </style>
-<style id="mango-premium-layout">.main-top-header{display:none!important}.site-header{position:relative;z-index:1001;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:19px 5.5%;background:#f8f0ec;color:#57283a;min-height:83px}.logo-mark{font:28px Georgia,serif;letter-spacing:.2em;text-decoration:none;color:#57283a}.logo-mark span{display:block;font:8px Arial,sans-serif;letter-spacing:.2em;color:#a58454;margin-top:6px}.main-nav{display:flex;gap:36px}.main-nav a{font:12px Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;color:#5d4750}.main-nav a:hover{color:#ac8a4e}.header-icons{display:flex;align-items:center;gap:9px}.header-icons a{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;border:1px solid #dfc9c6;color:#512333;transition:background .25s,transform .25s}.header-icons a:first-child{color:white;background:linear-gradient(35deg,#f6a24c,#d93e80,#8b51c8);border:0}.header-icons a:hover{transform:translateY(-3px);background:#e5c994}.hero{margin-top:0!important;background:linear-gradient(120deg,#4a1b2c,#64263b 70%,#4b1a2d)!important;color:#fff6f0;min-height:680px}.hero-grid{display:grid!important;grid-template-columns:53% 47%;max-width:none!important;min-height:680px;gap:0!important}.hero-copy{padding:clamp(42px,6vw,110px) 9%;display:flex;flex-direction:column;justify-content:center}.hero .hero-overline{font:italic 21px Georgia,serif;color:#e9c78b;margin:18px 0}.hero h1{font:clamp(44px,4.3vw,76px)/1.08 Georgia,serif;letter-spacing:-.035em;color:#fff8f0}.hero h1 em{color:#e8c88c!important}.hero .desc{max-width:580px;line-height:1.9;margin-top:24px}.hero-actions{margin-top:28px}.hero .btn-p{background:#d9b775;color:#3e1b2a}.hero .btn-o{border:1px solid #cfae95;color:#fff}.hero-instagram-link{display:inline-block;color:#e5c17e;margin:17px 0 23px;font-size:13px}.hero .hero-meta{display:flex;gap:25px;flex-wrap:wrap;border-top:1px solid #ffffff35;padding-top:19px}.hero .hero-meta>div{font-size:11px;min-width:120px}.hero .hero-meta strong{display:block;margin-bottom:6px;color:#edc783}.hero-visual{position:relative;min-height:680px}.hero-visual .frame{height:100%;width:100%;border:0!important;border-radius:0!important}.hero-visual .frame img{width:100%;height:100%;object-fit:cover}.hero-roundel{position:absolute;top:24px;left:-45px;width:105px;height:105px;border-radius:50%;background:#e7c68c;color:#542439;display:flex;align-items:center;justify-content:center;flex-direction:column;font:12px Georgia,serif;transform:rotate(-12deg);box-shadow:0 4px 15px #0002}.hero-roundel b{font-size:28px}@media(max-width:900px){.site-header{flex-wrap:wrap;gap:14px}.main-nav{order:3;width:100%;justify-content:center;gap:18px}.hero-grid{grid-template-columns:1fr}.hero-copy{padding:55px 7%}.hero-visual{min-height:430px}.hero-roundel{left:18px}.header-icons{margin-left:auto}}@media(max-width:520px){.site-header{padding:15px 4%}.main-nav a{font-size:10px}.header-icons a{width:30px;height:30px}.hero h1{font-size:43px}.hero-visual{min-height:350px}}</style></head>
+<style id="mango-premium-layout">.main-top-header{display:none!important}.site-header{position:relative;z-index:1001;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:19px 5.5%;background:#f8f0ec;color:#57283a;min-height:83px}.logo-mark{font:28px Georgia,serif;letter-spacing:.2em;text-decoration:none;color:#57283a}.logo-mark span{display:block;font:8px Arial,sans-serif;letter-spacing:.2em;color:#a58454;margin-top:6px}.main-nav{display:flex;gap:36px}.main-nav a{font:12px Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;color:#5d4750}.main-nav a:hover{color:#ac8a4e}.header-icons{display:flex;align-items:center;gap:9px}.header-icons a{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;border:0;color:#fff;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.header-icons a[href*="instagram.com"]{background:linear-gradient(35deg,#f6a24c,#d93e80,#8b51c8)}.header-icons a[href*="youtube.com"]{background:#E62117}.header-icons a[href*="facebook.com"]{background:#1877F2}.header-icons a[href*="tiktok.com"]{background:#141414}.header-icons a[href*="viber"]{background:#7360F2}.header-icons a[href^="tel:"]{background:#C59B5F}.header-icons a:hover,.header-icons a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(33,18,25,0.24);filter:brightness(1.06);color:#fff}.hero{margin-top:0!important;background:linear-gradient(120deg,#4a1b2c,#64263b 70%,#4b1a2d)!important;color:#fff6f0;min-height:680px}.hero-grid{display:grid!important;grid-template-columns:53% 47%;max-width:none!important;min-height:680px;gap:0!important}.hero-copy{padding:clamp(42px,6vw,110px) 9%;display:flex;flex-direction:column;justify-content:center}.hero .hero-overline{font:italic 21px Georgia,serif;color:#e9c78b;margin:18px 0}.hero h1{font:clamp(44px,4.3vw,76px)/1.08 Georgia,serif;letter-spacing:-.035em;color:#fff8f0}.hero h1 em{color:#e8c88c!important}.hero .desc{max-width:580px;line-height:1.9;margin-top:24px}.hero-actions{margin-top:28px}.hero .btn-p{background:#d9b775;color:#3e1b2a}.hero .btn-o{border:1px solid #cfae95;color:#fff}.hero-instagram-link{display:inline-block;color:#e5c17e;margin:17px 0 23px;font-size:13px}.hero .hero-meta{display:flex;gap:25px;flex-wrap:wrap;border-top:1px solid #ffffff35;padding-top:19px}.hero .hero-meta>div{font-size:11px;min-width:120px}.hero .hero-meta strong{display:block;margin-bottom:6px;color:#edc783}.hero-visual{position:relative;min-height:680px}.hero-visual .frame{height:100%;width:100%;border:0!important;border-radius:0!important}.hero-visual .frame img{width:100%;height:100%;object-fit:cover}.hero-roundel{position:absolute;top:24px;left:-45px;width:105px;height:105px;border-radius:50%;background:#e7c68c;color:#542439;display:flex;align-items:center;justify-content:center;flex-direction:column;font:12px Georgia,serif;transform:rotate(-12deg);box-shadow:0 4px 15px #0002}.hero-roundel b{font-size:28px}@media(max-width:900px){.site-header{flex-wrap:wrap;gap:14px}.main-nav{order:3;width:100%;justify-content:center;gap:18px}.hero-grid{grid-template-columns:1fr}.hero-copy{padding:55px 7%}.hero-visual{min-height:430px}.hero-roundel{left:18px}.header-icons{margin-left:auto}}@media(max-width:520px){.site-header{padding:15px 4%}.main-nav a{font-size:10px}.header-icons a{width:30px;height:30px}.hero h1{font-size:43px}.hero-visual{min-height:350px}}</style></head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W2TRM6HS"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -580,10 +763,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a class="fc-phone" href="tel:+380507559456" title="Зателефонувати" aria-label="Зателефонувати" onclick="track('phone_float_click')"><i class="fas fa-phone"></i></a>
 </div>
 
-<header class="site-header"><a class="logo-mark" href="#top" aria-label="МАНГО — на головну">МАНГО<span>БУТИК БІЛИЗНИ · НОВОСЕЛИЦЯ</span></a><nav class="main-nav" aria-label="Головна навігація"><a href="#catalog-anchor">Каталог</a><a href="#about-mango">Про магазин</a><a href="#visit-mango">Як нас знайти</a></nav><div class="header-icons"><a href="https://www.instagram.com/mango_olya_lingeri/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="https://www.facebook.com/ol.ga.tarasova.449868" target="_blank" rel="noopener" aria-label="Facebook Ольги"><i class="fab fa-facebook-f"></i></a><a href="https://www.facebook.com/mangolingerie" target="_blank" rel="noopener" aria-label="Facebook МАНГО"><i class="fab fa-facebook"></i></a><a href="viber://chat?number=%2B380507559456" aria-label="Viber"><i class="fab fa-viber"></i></a><a href="tel:+380507559456" aria-label="Зателефонувати"><i class="fas fa-phone"></i></a></div></header>
+<header class="site-header"><a class="logo-mark" href="#top" aria-label="МАНГО — на головну">МАНГО<span>БУТИК БІЛИЗНИ · НОВОСЕЛИЦЯ</span></a><nav class="main-nav" aria-label="Головна навігація"><a href="#catalog-anchor">Каталог</a><a href="#about-mango">Про магазин</a><a href="#visit-mango">Як нас знайти</a></nav><div class="header-icons"><a href="https://www.instagram.com/mango_olya_lingeri/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="https://www.youtube.com/@mango_bilyzna" target="_blank" rel="noopener noreferrer" aria-label="YouTube МАНГО"><i class="fab fa-youtube"></i></a><a href="https://www.facebook.com/ol.ga.tarasova.449868" target="_blank" rel="noopener" aria-label="Facebook Ольги"><i class="fab fa-facebook-f"></i></a><a href="https://www.facebook.com/mangolingerie" target="_blank" rel="noopener" aria-label="Facebook МАНГО"><i class="fab fa-facebook"></i></a><a href="viber://chat?number=%2B380507559456" aria-label="Viber"><i class="fab fa-viber"></i></a><a href="tel:+380507559456" aria-label="Зателефонувати"><i class="fas fa-phone"></i></a></div></header>
 
 <main id="top">
-<section class="hero"><div class="hero-grid"><div class="hero-copy"><div class="eyebrow"><span>Бутик білизни у Новоселиці</span></div><p class="hero-overline">Маленькі деталі. Особливе відчуття.</p><h1>Білизна, в якій<br><em>комфортно бути собою.</em></h1><p class="desc">У МАНГО допоможемо знайти те, що пасує саме вам: від щоденної білизни до купальників і затишного домашнього одягу. Завітайте на примірку або запитайте про наявність онлайн.</p><div class="hero-actions"><a href="#catalog-anchor" class="btn btn-p" onclick="track('catalog_hero_click')">Відкрити каталог <i class="fas fa-arrow-down"></i></a><a href="#visit-mango" class="btn btn-o"> <i class="fas fa-location-arrow"></i> Як нас знайти</a></div><a class="hero-instagram-link" href="https://www.instagram.com/mango_olya_lingeri/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Новинки та актуальний асортимент в Instagram ↗</a><div class="hero-meta"><div><strong>Хотинська, 9а</strong>Завітайте до магазину</div><div><strong>09:00–19:00</strong>Понеділок — п’ятниця</div><div><strong>09:00–16:00</strong>Субота — неділя</div></div></div><div class="hero-visual"><div class="frame"><img src="img/hero-01.webp" alt="Ніжна мереживна білизна з квітковими деталями — асортимент МАНГО"></div><div class="hero-roundel" aria-hidden="true"><span>З турботою</span><b>♡</b><span>про вас</span></div></div></div></section>
+<section class="hero"><div class="hero-grid"><div class="hero-copy"><div class="eyebrow"><span>Бутик білизни у Новоселиці</span></div><p class="hero-overline">Маленькі деталі. Особливе відчуття.</p><h1>Білизна, в якій<br><em>комфортно бути собою.</em></h1><p class="desc">У МАНГО допоможемо знайти те, що пасує саме вам: від щоденної білизни до купальників і затишного домашнього одягу. Завітайте на примірку або запитайте про наявність онлайн.</p><div class="hero-actions"><a href="#catalog-anchor" class="btn btn-p" onclick="track('catalog_hero_click')">Відкрити каталог <i class="fas fa-arrow-down"></i></a><a href="#visit-mango" class="btn btn-o"> <i class="fas fa-location-arrow"></i> Як нас знайти</a></div><a class="hero-instagram-link" href="https://www.instagram.com/mango_olya_lingeri/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Новинки та актуальний асортимент в Instagram ↗</a><div class="shop-status-wrap"><span id="shop-live-status" class="shop-live-status" aria-live="polite"></span></div><div class="hero-meta"><div><strong>Хотинська, 9а</strong>Завітайте до магазину</div><div><strong>09:00–19:00</strong>Понеділок — п’ятниця</div><div><strong>09:00–16:00</strong>Субота — неділя</div></div></div><div class="hero-visual"><div class="frame"><img src="img/hero-01.webp" alt="Ніжна мереживна білизна з квітковими деталями — асортимент МАНГО"></div><div class="hero-roundel" aria-hidden="true"><span>З турботою</span><b>♡</b><span>про вас</span></div></div></div></section>
 
 <section class="catalog-section" id="catalog-anchor" aria-labelledby="catalog-title">
   <div class="kicker-line"><span>Каталог</span></div>
@@ -651,6 +834,66 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
+<section class="shorts-section reveal" aria-labelledby="shorts-title">
+  <div class="kicker-line"><span>YouTube Shorts</span></div>
+  <h2 class="section-title" id="shorts-title">Відеоогляди з примірювальної</h2>
+  <p class="section-kicker">Дивіться посадку, тканини та новинки наживо</p>
+
+  <div class="shorts-track" role="list" aria-label="Відеоогляди МАНГО на YouTube Shorts">
+    <article class="short-card" role="listitem" data-video-id="xL3Kyr-TN98" data-video-title="Бавовняні піжами Luna">
+      <button type="button" class="short-trigger" aria-label="Дивитись відео: Бавовняні піжами Luna">
+        <img src="https://i.ytimg.com/vi/xL3Kyr-TN98/hqdefault.jpg" loading="lazy" alt="Бавовняні піжами Luna — відеоогляд МАНГО">
+        <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+        <span class="short-caption"><span>Бавовняні піжами Luna</span></span>
+      </button>
+    </article>
+
+    <article class="short-card" role="listitem" data-video-id="gpPNIHJmZmc" data-video-title="Жіночі домашні костюми">
+      <button type="button" class="short-trigger" aria-label="Дивитись відео: Жіночі домашні костюми">
+        <img src="https://i.ytimg.com/vi/gpPNIHJmZmc/hqdefault.jpg" loading="lazy" alt="Жіночі домашні костюми — відеоогляд МАНГО">
+        <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+        <span class="short-caption"><span>Жіночі домашні костюми</span></span>
+      </button>
+    </article>
+
+    <article class="short-card" role="listitem" data-video-id="C9mvhcJ1Wxs" data-video-title="Теплий халат для дому">
+      <button type="button" class="short-trigger" aria-label="Дивитись відео: Теплий халат для дому">
+        <img src="https://i.ytimg.com/vi/C9mvhcJ1Wxs/hqdefault.jpg" loading="lazy" alt="Теплий халат для дому — відеоогляд МАНГО">
+        <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+        <span class="short-caption"><span>Теплий халат для дому</span></span>
+      </button>
+    </article>
+
+    <article class="short-card" role="listitem" data-video-id="B44ELIHw4yY" data-video-title="Нічні сорочки (Україна)">
+      <button type="button" class="short-trigger" aria-label="Дивитись відео: Нічні сорочки (Україна)">
+        <img src="https://i.ytimg.com/vi/B44ELIHw4yY/hqdefault.jpg" loading="lazy" alt="Нічні сорочки (Україна) — відеоогляд МАНГО">
+        <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+        <span class="short-caption"><span>Нічні сорочки (Україна)</span></span>
+      </button>
+    </article>
+
+    <article class="short-card" role="listitem" data-video-id="7_QOEHE6eYI" data-video-title="Сорочки Roksana до 4XL">
+      <button type="button" class="short-trigger" aria-label="Дивитись відео: Сорочки Roksana до 4XL">
+        <img src="https://i.ytimg.com/vi/7_QOEHE6eYI/hqdefault.jpg" loading="lazy" alt="Сорочки Roksana до 4XL — відеоогляд МАНГО">
+        <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+        <span class="short-caption"><span>Сорочки Roksana до 4XL</span></span>
+      </button>
+    </article>
+
+    <article class="short-card" role="listitem" data-video-id="-FuCZZEDFuA" data-video-title="Бюстгальтер без кісточок">
+      <button type="button" class="short-trigger" aria-label="Дивитись відео: Бюстгальтер без кісточок">
+        <img src="https://i.ytimg.com/vi/-FuCZZEDFuA/hqdefault.jpg" loading="lazy" alt="Бюстгальтер без кісточок — відеоогляд МАНГО">
+        <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+        <span class="short-caption"><span>Бюстгальтер без кісточок</span></span>
+      </button>
+    </article>
+  </div>
+
+  <div class="shorts-footer">
+    <a href="https://www.youtube.com/@mango_bilyzna" target="_blank" rel="noopener noreferrer" class="btn btn-o" onclick="track('youtube_channel_click')"><i class="fab fa-youtube"></i> Усі відео на YouTube</a>
+  </div>
+</section>
+
 <section class="features-section">
   <div class="features-grid">
     <div class="feature-card">
@@ -678,7 +921,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="eyebrow"><span>Ідеальний подарунок</span></div>
       <h2>Подарунковий сертифікат</h2>
       <p>Коли хочеться зробити приємно, але складно вгадати розмір — подаруйте сертифікат МАНГО на будь-яку суму. Оформимо і підкажемо, як вручити.</p>
-      <a href="viber://chat?number=%2B380507559456" target="_blank" rel="noopener" class="btn btn-p" onclick="track('certificate_banner_viber_click')"><i class="fab fa-viber"></i> Написати про сертифікат</a>
+      <div class="cert-amounts" role="group" aria-label="Оберіть номінал сертифіката">
+        <button type="button" class="cert-amount-btn" data-amount="500 ₴" aria-pressed="false">500 ₴</button>
+        <button type="button" class="cert-amount-btn" data-amount="1000 ₴" aria-pressed="false">1000 ₴</button>
+        <button type="button" class="cert-amount-btn active" data-amount="1500 ₴" aria-pressed="true">1500 ₴</button>
+        <button type="button" class="cert-amount-btn" data-amount="2000 ₴" aria-pressed="false">2000 ₴</button>
+        <button type="button" class="cert-amount-btn" data-amount="Інша сума" aria-pressed="false">Інша сума</button>
+      </div>
+      <a id="certOrderBtn" href="viber://chat?number=%2B380507559456&amp;text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BC%D0%BE%D0%B2%D0%B8%D1%82%D0%B8%20%D0%BF%D0%BE%D0%B4%D0%B0%D1%80%D1%83%D0%BD%D0%BA%D0%BE%D0%B2%D0%B8%D0%B9%20%D1%81%D0%B5%D1%80%D1%82%D0%B8%D1%84%D1%96%D0%BA%D0%B0%D1%82%20%D0%9C%D0%90%D0%9D%D0%93%D0%9E%20%D0%BD%D0%B0%201500%20%E2%82%B4" target="_blank" rel="noopener" class="btn btn-p" onclick="track('certificate_banner_viber_click')"><i class="fab fa-viber"></i> <span>Замовити сертифікат на 1500 ₴ у Viber</span></a>
+    </div>
+    <div class="cert-video">
+      <article class="short-card" data-video-id="2zg0jqRvk_g" data-video-title="Подарунковий сертифікат МАНГО">
+        <button type="button" class="short-trigger" aria-label="Дивитись відео: Подарунковий сертифікат МАНГО">
+          <img src="https://i.ytimg.com/vi/2zg0jqRvk_g/hqdefault.jpg" loading="lazy" alt="Подарунковий сертифікат МАНГО — відеоогляд">
+          <span class="short-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+          <span class="short-caption"><span>Подарунковий сертифікат МАНГО</span></span>
+        </button>
+      </article>
     </div>
   </div>
 </section>
@@ -709,7 +968,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<section class="founder-section" aria-labelledby="founder-title">
+<section class="founder-section" id="about-mango" aria-labelledby="founder-title">
   <div class="founder-container">
     <div class="founder-content">
       <div class="eyebrow"><span>Обличчя бренду</span></div>
@@ -744,7 +1003,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<section class="visit-section">
+<section class="visit-section" id="visit-mango">
   <div class="visit-card-wrap">
     <span class="visit-pin"><i class="fas fa-location-dot"></i></span>
     <div class="visit-card">

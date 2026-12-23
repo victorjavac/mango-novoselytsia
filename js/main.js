@@ -179,12 +179,22 @@
         (catalogAnchor || targetGroup).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function closeCategory(isBackAction = false) {
+    function hasOpenCategory() {
+        return Boolean($('.category-group.active'));
+    }
+
+    function closeCategory(isBackAction = false, options = {}) {
+        const { skipScroll = false } = options;
+
+        if (isBackAction && !hasOpenCategory()) {
+            return;
+        }
+
         const menu = $('#categories-cover-menu');
         const title = $('#main-title') || $('#catalog-title');
         const catalogAnchor = $('#catalog-anchor');
 
-        runWithViewTransition(() => {
+        const updateDom = () => {
             hideCategoryGroups();
 
             if (menu) {
@@ -194,13 +204,19 @@
             if (title && title.id === 'main-title') {
                 title.style.display = 'block';
             }
-        });
+        };
+
+        if (skipScroll) {
+            updateDom();
+        } else {
+            runWithViewTransition(updateDom);
+        }
 
         if (!isBackAction) {
             history.pushState(null, '', `${window.location.pathname}${window.location.search}`);
         }
 
-        if (catalogAnchor) {
+        if (!skipScroll && catalogAnchor) {
             catalogAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
@@ -446,7 +462,17 @@
                 return;
             }
 
-            closeCategory(true);
+            if (!hasOpenCategory()) {
+                return;
+            }
+
+            const currentHash = window.location.hash.replace('#', '');
+            const isSectionAnchor = Boolean(
+                currentHash &&
+                !document.getElementById(currentHash)?.classList.contains('category-group')
+            );
+
+            closeCategory(true, { skipScroll: isSectionAnchor });
         });
     }
 
@@ -488,11 +514,150 @@
         revealEls.forEach(el => observer.observe(el));
     }
 
+    function bindYouTubeShorts() {
+        if (document.body.dataset.shortsBound) {
+            return;
+        }
+
+        document.body.dataset.shortsBound = 'true';
+        let activeShortCard = null;
+
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('.short-trigger');
+            if (!trigger) {
+                return;
+            }
+
+            const card = trigger.closest('.short-card');
+            if (!card) {
+                return;
+            }
+
+            const { videoId, videoTitle = '' } = card.dataset;
+            if (!videoId) {
+                return;
+            }
+
+            if (activeShortCard && activeShortCard !== card && activeShortCard.dataset.facadeHtml) {
+                activeShortCard.innerHTML = activeShortCard.dataset.facadeHtml;
+                activeShortCard.classList.remove('is-playing');
+            }
+
+            if (!card.dataset.facadeHtml) {
+                card.dataset.facadeHtml = card.innerHTML;
+            }
+
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`;
+            iframe.title = videoTitle || 'YouTube Shorts МАНГО';
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.allowFullscreen = true;
+
+            card.innerHTML = '';
+            card.appendChild(iframe);
+            card.classList.add('is-playing');
+            activeShortCard = card;
+
+            track('youtube_short_play', {
+                video_id: videoId,
+                video_title: videoTitle
+            });
+        });
+    }
+
+    function bindCertAmountSelector() {
+        const group = $('.cert-amounts');
+        const orderBtn = $('#certOrderBtn');
+        if (!group || !orderBtn || group.dataset.eventsBound) {
+            return;
+        }
+
+        group.dataset.eventsBound = 'true';
+        const labelEl = $('span', orderBtn);
+        const buttons = $all('.cert-amount-btn', group);
+
+        const applyAmount = amount => {
+            const isCustom = amount === 'Інша сума';
+            const message = isCustom
+                ? 'Хочу замовити подарунковий сертифікат МАНГО'
+                : `Хочу замовити подарунковий сертифікат МАНГО на ${amount}`;
+
+            orderBtn.href = `viber://chat?number=%2B380507559456&text=${encodeURIComponent(message)}`;
+            if (labelEl) {
+                labelEl.textContent = isCustom
+                    ? 'Замовити сертифікат у Viber'
+                    : `Замовити сертифікат на ${amount} у Viber`;
+            }
+        };
+
+        group.addEventListener('click', event => {
+            const btn = event.target.closest('.cert-amount-btn');
+            if (!btn) {
+                return;
+            }
+
+            const { amount } = btn.dataset;
+            if (!amount) {
+                return;
+            }
+
+            buttons.forEach(item => {
+                const isSelected = item === btn;
+                item.classList.toggle('active', isSelected);
+                item.setAttribute('aria-pressed', String(isSelected));
+            });
+
+            applyAmount(amount);
+            track('cert_amount_select', { amount });
+        });
+    }
+
+    function updateShopLiveStatus() {
+        const statusEl = $('#shop-live-status');
+        if (!statusEl) {
+            return;
+        }
+
+        try {
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Europe/Kyiv',
+                weekday: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+            });
+            const parts = Object.fromEntries(
+                formatter.formatToParts(new Date()).map(part => [part.type, part.value])
+            );
+            const weekday = parts.weekday;
+            const hour = Number(parts.hour);
+            const minute = Number(parts.minute);
+            const totalMinutes = hour * 60 + minute;
+
+            const isWeekend = weekday === 'Sat' || weekday === 'Sun';
+            const openMinutes = 9 * 60;
+            const closeHour = isWeekend ? 16 : 19;
+            const closeMinutes = closeHour * 60;
+            const isOpen = totalMinutes >= openMinutes && totalMinutes < closeMinutes;
+
+            statusEl.classList.toggle('is-open', isOpen);
+            statusEl.classList.toggle('is-closed', !isOpen);
+            statusEl.innerHTML = isOpen
+                ? `<span class="status-dot" aria-hidden="true"></span><span>Зараз відчинено · сьогодні до ${closeHour}:00</span>`
+                : '<span class="status-dot" aria-hidden="true"></span><span>Зараз зачинено · відчинимося о 09:00</span>';
+        } catch (error) {
+            console.warn('Не вдалося визначити статус роботи магазину:', error);
+        }
+    }
+
     function init() {
         fetchCatalog();
         enhanceModalAccessibility();
         bindCatalogItems();
         bindCategoryCovers();
+        bindYouTubeShorts();
+        bindCertAmountSelector();
+        updateShopLiveStatus();
         bindAnalytics();
         addShareButtons();
         bindHistory();
