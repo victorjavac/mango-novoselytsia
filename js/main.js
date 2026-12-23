@@ -4,6 +4,113 @@
     'use strict';
 
     let catalogData = [];
+    const WISHLIST_STORAGE_KEY = 'mango_fitting_room';
+    const SITE_ORIGIN = 'https://mango-bilyzna.com.ua/';
+    const VIBER_NUMBER_ENCODED = '%2B380507559456';
+    const INSTAGRAM_URL = 'https://www.instagram.com/mango_olya_lingeri/';
+
+    let wishlistItems = loadWishlist();
+    let activeModalItems = [];
+    let activeModalIndex = -1;
+    let currentModalProduct = null;
+
+    function loadWishlist() {
+        try {
+            const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed.filter(item => item && item.src && item.title) : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveWishlist() {
+        try {
+            localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistItems));
+        } catch (error) {
+            console.warn('Не вдалося зберегти примірочну:', error);
+        }
+    }
+
+    function isInWishlist(src) {
+        return wishlistItems.some(item => item.src === src);
+    }
+
+    function formatModelsCount(count) {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (mod10 === 1 && mod100 !== 11) return `${count} модель`;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} моделі`;
+        return `${count} моделей`;
+    }
+
+    function formatSizes(sizes) {
+        if (!sizes) return '';
+        return Array.isArray(sizes) ? sizes.join(', ') : String(sizes);
+    }
+
+    function buildViberUrl(message) {
+        return `viber://chat?number=${VIBER_NUMBER_ENCODED}&text=${encodeURIComponent(message)}`;
+    }
+
+    function buildPhotoUrl(src) {
+        if (!src) return SITE_ORIGIN;
+        if (/^https?:\/\//i.test(src)) return src;
+        return `${SITE_ORIGIN}${src.replace(/^\/+/, '')}`;
+    }
+
+    async function copyTextSafe(text) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+        } catch (error) {
+            // fallback below
+        }
+
+        try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            const ok = document.execCommand('copy');
+            textarea.remove();
+            return ok;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function renderProductCardHtml(item, category) {
+        const isShop = category.id === 'shop';
+        const priceStr = item.price ? String(item.price) : '';
+        const sizesStr = formatSizes(item.sizes);
+        const saved = !isShop && isInWishlist(item.src);
+        const metaParts = [];
+        if (priceStr) metaParts.push(`<span class="item-price">${escapeHtml(priceStr)}</span>`);
+        if (sizesStr) metaParts.push(`<span class="item-sizes">Розміри: ${escapeHtml(sizesStr)}</span>`);
+
+        return `
+            <article class="catalog-item"
+                data-image-src="${escapeHtml(item.src)}"
+                data-title="${escapeHtml(item.title)}"
+                data-category="${escapeHtml(category.title)}"
+                data-category-id="${escapeHtml(category.id)}"
+                data-price="${escapeHtml(priceStr)}"
+                data-sizes="${escapeHtml(sizesStr)}">
+                ${isShop ? '' : `<button type="button" class="item-wishlist-btn${saved ? ' active' : ''}" data-action="toggle-wishlist" aria-label="${saved ? 'Прибрати з примірочної' : 'Додати в примірочну'}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '♥' : '♡'}</button>`}
+                <img src="${escapeHtml(item.src)}" loading="lazy" alt="${escapeHtml(item.title)} — ${escapeHtml(category.title)}" onerror="this.closest('.catalog-item').style.display='none'">
+                <span class="item-text-overlay">
+                    <h4>${escapeHtml(item.title)}</h4>
+                    ${metaParts.length ? `<span class="item-meta">${metaParts.join('')}</span>` : ''}
+                </span>
+            </article>
+        `;
+    }
 
     async function fetchCatalog() {
         try {
@@ -12,7 +119,10 @@
             
             catalogData = await response.json();
             renderCatalogIfEmpty();
+            addShareButtons();
             setMissingAltText();
+            handleInitialHash();
+            syncWishlistUI();
         } catch (error) {
             console.error('Дані каталогу недоступні:', error);
         }
@@ -36,18 +146,21 @@
         if (!$all('.category-group', container).length) {
             container.innerHTML = catalogData.map(category => `
                 <section class="category-group" id="${category.id}" aria-labelledby="${category.id}-title">
+                    <div class="category-chips" role="tablist" aria-label="Швидкий перехід між категоріями">
+                        ${catalogData.map(cat => `
+                            <button type="button" class="category-chip${cat.id === category.id ? ' active' : ''}" data-switch-category="${escapeHtml(cat.id)}" aria-selected="${cat.id === category.id ? 'true' : 'false'}">${escapeHtml(cat.title)}</button>
+                        `).join('')}
+                    </div>
                     <div class="category-header-block">
-                        <h3 class="category-group-title" id="${category.id}-title">${escapeHtml(category.title)}</h3>
+                        <div class="category-title-wrap">
+                            <h3 class="category-group-title" id="${category.id}-title">${escapeHtml(category.title)}</h3>
+                            <span class="category-count-badge">${escapeHtml(formatModelsCount(category.items.length))}</span>
+                        </div>
                         <button class="btn-back" type="button" data-action="close-category">← До категорій</button>
                     </div>
                     <p class="category-seo-text">${escapeHtml(category.text)}</p>
                     <div class="catalog-grid">
-                        ${category.items.map(item => `
-                            <article class="catalog-item" data-image-src="${item.src}" data-title="${escapeHtml(item.title)}" data-category="${escapeHtml(category.title)}">
-                                <img src="${item.src}" loading="lazy" alt="${escapeHtml(item.title)} — ${escapeHtml(category.title)}" onerror="this.closest('.catalog-item').style.display='none'">
-                                <span class="item-text-overlay"><h4>${escapeHtml(item.title)}</h4></span>
-                            </article>
-                        `).join('')}
+                        ${category.items.map(item => renderProductCardHtml(item, category)).join('')}
                     </div>
                 </section>
             `).join('');
@@ -229,13 +342,81 @@
         }
     }
 
-    function openProductView(imageSrc, title = 'Товар МАНГО', category = '') {
-        const modal = $('#productViewModal');
+    function updateModalWishlistButton() {
+        const btn = $('#viewWishlistBtn');
+        if (!btn || !currentModalProduct) return;
+        const saved = isInWishlist(currentModalProduct.src);
+        btn.classList.toggle('active', saved);
+        btn.setAttribute('aria-pressed', String(saved));
+        btn.textContent = saved ? '♥ У примірочній' : '♡ В примірочну';
+    }
+
+    function renderModalProduct(item) {
         const image = $('#viewLargeImage');
         const heading = $('#viewProductTitle');
-        const viberLink = $('#viewViberLink') || $('#viewInstaLink');
+        const metaEl = $('#viewProductMeta');
+        const actionsEl = $('#viewProductActions');
+        const viberLink = $('#viewViberLink');
+        const instaLink = $('#viewInstaLink');
+        const wishlistBtn = $('#viewWishlistBtn');
+        const prevBtn = $('#modalPrevBtn');
+        const nextBtn = $('#modalNextBtn');
 
-        if (!modal || !image || !heading) {
+        if (!image || !heading) return;
+
+        currentModalProduct = item;
+        const isReview = Boolean(item.isReview);
+        const isShop = item.categoryId === 'shop';
+        const fullTitle = item.category ? `${item.title} · ${item.category}` : item.title;
+
+        image.src = item.src;
+        image.alt = fullTitle || 'Товар МАНГО';
+        heading.textContent = fullTitle;
+
+        if (metaEl) {
+            const parts = [];
+            if (item.price) parts.push(`<span>Ціна: <strong>${escapeHtml(item.price)}</strong></span>`);
+            if (item.sizes) parts.push(`<span>Розміри: <strong>${escapeHtml(item.sizes)}</strong></span>`);
+            metaEl.innerHTML = parts.join('');
+            metaEl.hidden = isReview || parts.length === 0;
+        }
+
+        const canNavigate = !isReview && activeModalItems.length > 1;
+        if (prevBtn) prevBtn.hidden = !canNavigate;
+        if (nextBtn) nextBtn.hidden = !canNavigate;
+
+        if (actionsEl) {
+            actionsEl.hidden = isReview;
+        }
+
+        if (!isReview) {
+            if (viberLink) {
+                if (isShop) {
+                    viberLink.style.display = 'none';
+                } else {
+                    const viberMsg = `Добрий день! Підкажіть, будь ласка, наявність і ціну: ${item.title} (${item.category}). Фото: ${buildPhotoUrl(item.src)}`;
+                    viberLink.href = buildViberUrl(viberMsg);
+                    viberLink.style.display = '';
+                }
+            }
+
+            if (instaLink) {
+                instaLink.href = INSTAGRAM_URL;
+                instaLink.style.display = '';
+            }
+
+            if (wishlistBtn) {
+                wishlistBtn.style.display = isShop ? 'none' : '';
+                if (!isShop) {
+                    updateModalWishlistButton();
+                }
+            }
+        }
+    }
+
+    function openProductView(imageSrc, title = 'Товар МАНГО', category = '', options = {}) {
+        const modal = $('#productViewModal');
+        if (!modal) {
             return;
         }
 
@@ -244,16 +425,39 @@
             modalContent.scrollTop = 0;
         }
 
-        const fullTitle = category ? `${title} · ${category}` : title;
-        image.src = imageSrc;
-        heading.textContent = fullTitle;
-        if (viberLink) {
-            viberLink.style.display = '';
-        }
+        const item = {
+            src: imageSrc,
+            title,
+            category,
+            categoryId: options.categoryId || '',
+            price: options.price || '',
+            sizes: options.sizes || '',
+            isReview: Boolean(options.isReview)
+        };
+
+        activeModalItems = Array.isArray(options.items) ? options.items : [];
+        activeModalIndex = typeof options.index === 'number' ? options.index : -1;
+
+        renderModalProduct(item);
 
         modal.classList.add('active');
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
+
+        if (!item.isReview) {
+            const fullTitle = category ? `${title} · ${category}` : title;
+            track('product_quick_view', { product: fullTitle });
+        }
+    }
+
+    function stepProductModal(delta) {
+        if (!activeModalItems.length || activeModalIndex < 0) {
+            return;
+        }
+        activeModalIndex = (activeModalIndex + delta + activeModalItems.length) % activeModalItems.length;
+        const nextItem = activeModalItems[activeModalIndex];
+        renderModalProduct(nextItem);
+        const fullTitle = nextItem.category ? `${nextItem.title} · ${nextItem.category}` : nextItem.title;
         track('product_quick_view', { product: fullTitle });
     }
 
@@ -265,41 +469,370 @@
 
         modal.classList.remove('active');
         modal.style.display = 'none';
-        document.body.style.overflow = '';
+        currentModalProduct = null;
+        activeModalItems = [];
+        activeModalIndex = -1;
+
+        const fittingModal = $('#fittingRoomModal');
+        if (!fittingModal || !fittingModal.classList.contains('active')) {
+            document.body.style.overflow = '';
+        }
+    }
+
+    function extractCardItem(card) {
+        const image = $('img', card);
+        return {
+            src: card.dataset.imageSrc || image?.getAttribute('src') || '',
+            title: card.dataset.title || $('h4', card)?.textContent?.trim() || 'Товар МАНГО',
+            category: card.dataset.category || '',
+            categoryId: card.dataset.categoryId || '',
+            price: card.dataset.price || '',
+            sizes: card.dataset.sizes || ''
+        };
+    }
+
+    function toggleWishlistItem(item) {
+        if (!item || !item.src || item.categoryId === 'shop') {
+            return;
+        }
+
+        const idx = wishlistItems.findIndex(entry => entry.src === item.src);
+        let action = 'add';
+        if (idx >= 0) {
+            wishlistItems.splice(idx, 1);
+            action = 'remove';
+        } else {
+            wishlistItems.push({
+                src: item.src,
+                title: item.title,
+                category: item.category
+            });
+        }
+
+        saveWishlist();
+        syncWishlistUI();
+        track('wishlist_toggle', {
+            action,
+            product: item.category ? `${item.title} · ${item.category}` : item.title,
+            count: wishlistItems.length
+        });
+    }
+
+    function syncWishlistUI() {
+        $all('.catalog-item').forEach(card => {
+            const btn = $('.item-wishlist-btn', card);
+            if (!btn) return;
+            const saved = isInWishlist(card.dataset.imageSrc);
+            btn.classList.toggle('active', saved);
+            btn.setAttribute('aria-pressed', String(saved));
+            btn.setAttribute('aria-label', saved ? 'Прибрати з примірочної' : 'Додати в примірочну');
+            btn.textContent = saved ? '♥' : '♡';
+        });
+
+        updateModalWishlistButton();
+
+        const bar = $('#fittingRoomBar');
+        const countEl = $('#fittingRoomCount');
+        const hasItems = wishlistItems.length > 0;
+        if (bar && countEl) {
+            countEl.textContent = String(wishlistItems.length);
+            bar.hidden = !hasItems;
+        }
+        document.body.classList.toggle('has-fitting-bar', hasItems);
+
+        const fittingModal = $('#fittingRoomModal');
+        if (fittingModal && fittingModal.classList.contains('active')) {
+            renderFittingRoomModal();
+        }
+    }
+
+    function buildWishlistMessage() {
+        const sizeInput = $('#fittingSizeInput');
+        const size = sizeInput ? sizeInput.value.trim() : '';
+        const lines = [
+            'Добрий день! Підкажіть, будь ласка, наявність і ціну на моделі з моєї примірочної:'
+        ];
+
+        wishlistItems.forEach((item, index) => {
+            const label = item.category ? `${item.title} (${item.category})` : item.title;
+            lines.push(`${index + 1}. ${label} — ${buildPhotoUrl(item.src)}`);
+        });
+
+        if (size) {
+            lines.push(`Мій розмір: ${size}`);
+        }
+
+        return lines.join('\n');
+    }
+
+    function updateFittingViberLink() {
+        const viberBtn = $('#fittingViberBtn');
+        if (!viberBtn) return;
+        viberBtn.href = buildViberUrl(buildWishlistMessage());
+    }
+
+    function renderFittingRoomModal() {
+        const listEl = $('#fittingRoomList');
+        const viberBtn = $('#fittingViberBtn');
+        const instaBtn = $('#fittingInstaBtn');
+        const clearBtn = $('#fittingClearBtn');
+
+        if (!listEl) return;
+
+        if (!wishlistItems.length) {
+            listEl.innerHTML = '<p class="fitting-empty">У примірочній поки порожньо. Натисніть ♡ на моделях, які сподобалися.</p>';
+            if (viberBtn) viberBtn.style.display = 'none';
+            if (instaBtn) instaBtn.style.display = 'none';
+            if (clearBtn) clearBtn.style.display = 'none';
+            return;
+        }
+
+        listEl.innerHTML = wishlistItems.map(item => `
+            <div class="fitting-row" data-src="${escapeHtml(item.src)}">
+                <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}">
+                <div class="fitting-row-info">
+                    <strong>${escapeHtml(item.title)}</strong>
+                    ${item.category ? `<span>${escapeHtml(item.category)}</span>` : ''}
+                </div>
+                <button type="button" class="fitting-remove-btn" data-remove-src="${escapeHtml(item.src)}" aria-label="Прибрати з примірочної">×</button>
+            </div>
+        `).join('');
+
+        if (viberBtn) viberBtn.style.display = '';
+        if (instaBtn) instaBtn.style.display = '';
+        if (clearBtn) clearBtn.style.display = '';
+        updateFittingViberLink();
+    }
+
+    function openFittingRoomModal() {
+        const modal = $('#fittingRoomModal');
+        if (!modal) return;
+        renderFittingRoomModal();
+        modal.classList.add('active');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeFittingRoomModal() {
+        const modal = $('#fittingRoomModal');
+        if (!modal) return;
+        modal.classList.remove('active');
+        modal.style.display = 'none';
+
+        const productModal = $('#productViewModal');
+        if (!productModal || !productModal.classList.contains('active')) {
+            document.body.style.overflow = '';
+        }
+    }
+
+    function bindFittingRoom() {
+        const openBtn = $('#openFittingRoomBtn');
+        const closeBtn = $('#closeFittingRoomBtn');
+        const modal = $('#fittingRoomModal');
+        const listEl = $('#fittingRoomList');
+        const sizeInput = $('#fittingSizeInput');
+        const viberBtn = $('#fittingViberBtn');
+        const instaBtn = $('#fittingInstaBtn');
+        const clearBtn = $('#fittingClearBtn');
+
+        if (openBtn) {
+            openBtn.addEventListener('click', openFittingRoomModal);
+        }
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeFittingRoomModal);
+        }
+        if (modal) {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) {
+                    closeFittingRoomModal();
+                }
+            });
+        }
+        if (listEl) {
+            listEl.addEventListener('click', event => {
+                const removeBtn = event.target.closest('[data-remove-src]');
+                if (!removeBtn) return;
+                const src = removeBtn.dataset.removeSrc;
+                const found = wishlistItems.find(item => item.src === src);
+                if (found) {
+                    toggleWishlistItem(found);
+                }
+            });
+        }
+        if (sizeInput) {
+            sizeInput.addEventListener('input', updateFittingViberLink);
+        }
+        if (viberBtn) {
+            viberBtn.addEventListener('click', () => {
+                updateFittingViberLink();
+                track('wishlist_send_viber', {
+                    count: wishlistItems.length,
+                    has_size: Boolean(sizeInput && sizeInput.value.trim())
+                });
+            });
+        }
+        if (instaBtn) {
+            instaBtn.addEventListener('click', () => {
+                copyTextSafe(buildWishlistMessage());
+                showToast('Список скопійовано — просто вставте в Direct');
+                track('wishlist_copy_insta', {
+                    count: wishlistItems.length,
+                    has_size: Boolean(sizeInput && sizeInput.value.trim())
+                });
+            });
+        }
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                wishlistItems = [];
+                saveWishlist();
+                syncWishlistUI();
+                closeFittingRoomModal();
+                showToast('Примірочну очищено');
+            });
+        }
+    }
+
+    function handleCatalogGridClick(event, gridRoot) {
+        const wishlistBtn = event.target.closest('[data-action="toggle-wishlist"]');
+        if (wishlistBtn) {
+            event.stopPropagation();
+            const card = wishlistBtn.closest('.catalog-item');
+            if (card) {
+                toggleWishlistItem(extractCardItem(card));
+            }
+            return;
+        }
+
+        const item = event.target.closest('.catalog-item');
+        if (!item) {
+            return;
+        }
+
+        const grid = item.closest('.catalog-grid') || gridRoot;
+        const cards = $all('.catalog-item', grid).filter(el => el.style.display !== 'none');
+        const items = cards.map(extractCardItem);
+        const index = cards.indexOf(item);
+        const current = extractCardItem(item);
+
+        if (current.src) {
+            openProductView(current.src, current.title, current.category, {
+                categoryId: current.categoryId,
+                price: current.price,
+                sizes: current.sizes,
+                items,
+                index
+            });
+        }
     }
 
     function bindCatalogItems() {
         const container = $('#catalog-container');
-        if (!container || container.dataset.eventsBound) {
+        if (container && !container.dataset.eventsBound) {
+            container.dataset.eventsBound = 'true';
+
+            container.addEventListener('click', event => {
+                const closeBtn = event.target.closest('[data-action="close-category"]');
+                if (closeBtn) {
+                    closeCategory();
+                    return;
+                }
+
+                const chipBtn = event.target.closest('[data-switch-category]');
+                if (chipBtn) {
+                    openCategory(chipBtn.dataset.switchCategory);
+                    return;
+                }
+
+                handleCatalogGridClick(event, container);
+            });
+        }
+
+        const searchResults = $('#catalog-search-results');
+        if (searchResults && !searchResults.dataset.eventsBound) {
+            searchResults.dataset.eventsBound = 'true';
+            searchResults.addEventListener('click', event => {
+                handleCatalogGridClick(event, searchResults);
+            });
+        }
+    }
+
+    function bindCatalogSearch() {
+        const input = $('#catalogSearchInput');
+        const clearBtn = $('#catalogSearchClear');
+        const resultsEl = $('#catalog-search-results');
+        const menu = $('#categories-cover-menu');
+        const container = $('#catalog-container');
+
+        if (!input || !resultsEl || input.dataset.eventsBound) {
             return;
         }
 
-        container.dataset.eventsBound = 'true';
+        input.dataset.eventsBound = 'true';
 
-        container.addEventListener('click', event => {
-            // Клік по кнопці "Назад до категорій"
-            const closeBtn = event.target.closest('[data-action="close-category"]');
-            if (closeBtn) {
-                closeCategory();
+        const restoreNormalCatalogView = () => {
+            resultsEl.hidden = true;
+            resultsEl.innerHTML = '';
+            if (container) container.style.display = '';
+            if (menu) {
+                menu.style.display = hasOpenCategory() ? 'none' : 'grid';
+            }
+        };
+
+        const runSearch = () => {
+            const rawQuery = input.value.trim();
+            if (clearBtn) {
+                clearBtn.hidden = rawQuery.length === 0;
+            }
+
+            if (rawQuery.length < 2) {
+                restoreNormalCatalogView();
                 return;
             }
 
-            // Клік по картці товару
-            const item = event.target.closest('.catalog-item');
-            if (!item) {
+            const q = rawQuery.toLowerCase();
+            const matches = [];
+            catalogData.forEach(category => {
+                if (category.id === 'shop') return;
+                category.items.forEach(item => {
+                    const haystack = [
+                        item.title,
+                        category.title,
+                        item.price,
+                        formatSizes(item.sizes)
+                    ].filter(Boolean).join(' ').toLowerCase();
+
+                    if (haystack.includes(q)) {
+                        matches.push({ item, category });
+                    }
+                });
+            });
+
+            if (menu) menu.style.display = 'none';
+            if (container) container.style.display = 'none';
+            resultsEl.hidden = false;
+
+            if (!matches.length) {
+                resultsEl.innerHTML = `<div class="catalog-search-empty">За запитом «${escapeHtml(rawQuery)}» нічого не знайдено. Спробуйте інше слово або напишіть нам у Viber.</div>`;
                 return;
             }
 
-            const { imageSrc, title, category } = item.dataset;
+            resultsEl.innerHTML = `
+                <p class="catalog-search-summary">Знайдено: ${escapeHtml(formatModelsCount(matches.length))}</p>
+                <div class="catalog-grid">
+                    ${matches.map(({ item, category }) => renderProductCardHtml(item, category)).join('')}
+                </div>
+            `;
+        };
 
-            if (imageSrc) {
-                openProductView(imageSrc, title, category);
-            } else {
-                // Фоллбек для старих версій, якщо дані не в data-атрибутах
-                const image = $('img', item);
-                if (image?.src) openProductView(image.src, title, category);
-            }
-        });
+        input.addEventListener('input', runSearch);
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                clearBtn.hidden = true;
+                restoreNormalCatalogView();
+                input.focus();
+            });
+        }
     }
 
     function setMissingAltText() {
@@ -340,9 +873,61 @@
             }
         });
 
+        const prevBtn = $('#modalPrevBtn');
+        const nextBtn = $('#modalNextBtn');
+        const viberLink = $('#viewViberLink');
+        const instaLink = $('#viewInstaLink');
+        const wishlistBtn = $('#viewWishlistBtn');
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => stepProductModal(-1));
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => stepProductModal(1));
+        }
+        if (viberLink) {
+            viberLink.addEventListener('click', () => {
+                if (!currentModalProduct) return;
+                const fullTitle = currentModalProduct.category
+                    ? `${currentModalProduct.title} · ${currentModalProduct.category}`
+                    : currentModalProduct.title;
+                track('product_viber_click', { product: fullTitle });
+            });
+        }
+        if (instaLink) {
+            instaLink.addEventListener('click', () => {
+                if (!currentModalProduct) return;
+                const copyLabel = currentModalProduct.category
+                    ? `${currentModalProduct.title} (${currentModalProduct.category})`
+                    : currentModalProduct.title;
+                copyTextSafe(copyLabel);
+                showToast('Назву скопійовано — просто вставте в Direct');
+                track('product_insta_click', { product: copyLabel });
+            });
+        }
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener('click', () => {
+                if (currentModalProduct) {
+                    toggleWishlistItem(currentModalProduct);
+                }
+            });
+        }
+
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
                 closeProductView();
+                closeFittingRoomModal();
+                return;
+            }
+
+            if (modal.classList.contains('active')) {
+                if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    stepProductModal(-1);
+                } else if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    stepProductModal(1);
+                }
             }
         });
     }
@@ -654,14 +1239,15 @@
         fetchCatalog();
         enhanceModalAccessibility();
         bindCatalogItems();
+        bindCatalogSearch();
         bindCategoryCovers();
+        bindFittingRoom();
+        syncWishlistUI();
         bindYouTubeShorts();
         bindCertAmountSelector();
         updateShopLiveStatus();
         bindAnalytics();
-        addShareButtons();
         bindHistory();
-        handleInitialHash();
         bindRevealAnimations();
         window.setTimeout(handleInstagramWidgetFallback, 2500);
     }
@@ -679,6 +1265,7 @@
     // --- ЕКСПОРТ ГЛОБАЛЬНИХ ФУНКЦІЙ ДЛЯ HTML ---
     window.track = track;
     window.scrollToMap = scrollToMap;
+    window.openProductView = openProductView;
     window.closeProductView = closeProductView;
 
     // --- ЛОГІКА КНОПКИ "ВГОРУ" ---
@@ -704,20 +1291,13 @@
 // Логіка для збільшення фото відгуків
 document.addEventListener('DOMContentLoaded', () => {
     const reviews = document.querySelectorAll('.review-screen');
-    const modal = document.getElementById('productViewModal');
-    const modalImg = document.getElementById('viewLargeImage');
-    const modalTitle = document.getElementById('viewProductTitle');
-    const instaBtn = document.getElementById('viewInstaLink');
 
     reviews.forEach(img => {
-        img.style.cursor = 'zoom-in'; 
+        img.style.cursor = 'zoom-in';
         img.addEventListener('click', () => {
-            modalImg.src = img.src;
-            modalTitle.innerText = "Відгук клієнтки";
-            instaBtn.style.display = 'none'; 
-            modal.classList.add('active');
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
+            if (typeof window.openProductView === 'function') {
+                window.openProductView(img.src, 'Відгук клієнтки', '', { isReview: true });
+            }
         });
     });
 });
