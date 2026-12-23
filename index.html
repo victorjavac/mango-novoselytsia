@@ -600,6 +600,38 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .visit-info-row .vi-icon { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(251,247,244,0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--gold); }
   .visit-info-row strong { display: block; font-family: 'Fraunces', serif; font-weight: 500; font-size: 16px; margin-bottom: 3px; }
   .visit-info-row span { font-size: 13px; color: rgba(251,247,244,0.6); }
+  .visit-socials {
+    padding-top: 16px;
+    border-top: 1px solid rgba(251,247,244,0.16);
+  }
+  .visit-socials-title {
+    display: block;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  .visit-social-links {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .visit-social-links a {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 0; color: #fff; font-size: 15px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+    transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+  }
+  .visit-social-links a[href*="instagram.com"] { background: linear-gradient(35deg, #f6a24c, #d93e80, #8b51c8); }
+  .visit-social-links a[href*="youtube.com"] { background: #E62117; }
+  .visit-social-links a[href*="facebook.com"] { background: #1877F2; }
+  .visit-social-links a[href*="tiktok.com"] { background: #141414; border: 1px solid rgba(255,255,255,0.2); }
+  .visit-social-links a[href*="viber"] { background: #7360F2; }
+  .visit-social-links a[href^="tel:"] { background: #C59B5F; }
+  .visit-social-links a:hover,
+  .visit-social-links a:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.32);
+    filter: brightness(1.06);
+    color: #fff;
+  }
   .door-badge {
     position: absolute; top: -16px; right: -12px; z-index: 4;
     width: 64px; height: 84px;
@@ -1218,6 +1250,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="visit-info-row">
           <span class="vi-icon"><i class="fas fa-phone"></i></span>
           <div><strong>+380 50 755 9456</strong><span>Дзвінки та Viber</span></div>
+        </div>
+        <div class="visit-socials">
+          <span class="visit-socials-title">Ми в соцмережах та на зв’язку</span>
+          <div class="visit-social-links" aria-label="Соцмережі та контакти МАНГО">
+            <a href="https://www.instagram.com/mango_olya_lingeri/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.youtube.com/@mango_bilyzna" target="_blank" rel="noopener noreferrer" aria-label="YouTube МАНГО"><i class="fab fa-youtube"></i></a>
+            <a href="https://www.facebook.com/mangolingerie" target="_blank" rel="noopener" aria-label="Facebook МАНГО"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.tiktok.com/@mango_olya_linger" target="_blank" rel="noopener noreferrer" aria-label="TikTok МАНГО"><i class="fab fa-tiktok"></i></a>
+            <a href="viber://chat?number=%2B380507559456" aria-label="Viber"><i class="fab fa-viber"></i></a>
+            <a href="tel:+380507559456" aria-label="Зателефонувати"><i class="fas fa-phone"></i></a>
+          </div>
         </div>
       </div>
     </div>
