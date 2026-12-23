@@ -198,6 +198,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .catalog-search-wrap {
     max-width: 560px; margin: 0 auto 30px;
   }
+  .catalog-brafit-hint {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 12px;
+    font-size: 13px; font-weight: 700; color: var(--wine);
+    border-bottom: 1px dashed rgba(124,45,66,0.45);
+    padding-bottom: 2px;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .catalog-brafit-hint:hover { color: var(--gold); border-color: var(--gold); }
   .catalog-search-box {
     position: relative; display: flex; align-items: center;
     background: #fff; border: 1px solid var(--line); border-radius: 999px;
@@ -546,8 +555,127 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* ===== CONTACT / VISIT SECTION ===== */
   .visit-section { padding: 0 6vw 100px; }
-  #about-mango { scroll-margin-top: 84px; }
+  #about-mango,
+  #bra-fitting { scroll-margin-top: 84px; }
   #visit-mango { scroll-margin-top: 116px; }
+
+  /* ===== ОНЛАЙН-БРАФІТИНГ ===== */
+  .brafit-section { padding: 0 6vw 96px; }
+  .brafit-card {
+    max-width: 1040px; margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 22px 54px rgba(33,18,25,0.09);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+  .brafit-inputs { padding: clamp(28px, 4vw, 46px); text-align: left; }
+  .brafit-inputs .eyebrow { margin-bottom: 14px; }
+  .brafit-inputs h2 {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(26px, 3vw, 36px); line-height: 1.15; margin-bottom: 10px;
+  }
+  .brafit-sub { color: var(--muted); font-size: 15px; line-height: 1.65; margin-bottom: 18px; }
+  .brafit-guide {
+    margin-bottom: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 11px 15px;
+    font-size: 13.5px; color: var(--muted);
+  }
+  .brafit-guide summary {
+    cursor: pointer; font-weight: 700; color: var(--wine);
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brafit-guide summary::-webkit-details-marker { display: none; }
+  .brafit-guide summary::after { content: '+'; font-size: 17px; line-height: 1; color: var(--gold); }
+  .brafit-guide[open] summary::after { content: '−'; }
+  .brafit-guide ul { margin: 10px 0 2px 18px; line-height: 1.6; }
+  .brafit-guide li + li { margin-top: 6px; }
+
+  .brafit-control + .brafit-control { margin-top: 22px; }
+  .brafit-control-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin-bottom: 10px;
+  }
+  .brafit-control-head label { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .brafit-value {
+    font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; color: var(--wine);
+    white-space: nowrap;
+  }
+  .brafit-value small { font-family: 'Karla', sans-serif; font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 3px; }
+  .brafit-slider-row { display: flex; align-items: center; gap: 10px; }
+  .brafit-step-btn {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(124,45,66,0.28); background: var(--paper); color: var(--wine);
+    font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .18s ease;
+  }
+  .brafit-step-btn:hover { background: var(--wine); color: var(--paper); border-color: var(--wine); }
+  .brafit-range {
+    flex: 1; width: 100%; height: 6px; border-radius: 999px;
+    accent-color: var(--wine); cursor: pointer;
+  }
+  .brafit-scale {
+    display: flex; justify-content: space-between;
+    margin-top: 5px; padding: 0 44px;
+    font-size: 11px; color: var(--muted);
+  }
+
+  .brafit-result {
+    background: linear-gradient(155deg, #4b1a2d 0%, #68273e 60%, #46192a 100%);
+    color: #fff6f0;
+    padding: clamp(28px, 4vw, 44px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+  }
+  .brafit-result-kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #e6c78b; margin-bottom: 10px;
+  }
+  .brafit-size-badge {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(48px, 5.5vw, 68px); line-height: 1;
+    color: #fff8f0; margin-bottom: 12px;
+  }
+  .brafit-warning {
+    background: rgba(230,199,139,0.14);
+    border: 1px solid rgba(230,199,139,0.4);
+    border-radius: 6px; padding: 12px 14px;
+    font-size: 13.5px; line-height: 1.55; color: #f6e3bf;
+    margin-bottom: 18px;
+  }
+  .brafit-warning[hidden] { display: none; }
+  .brafit-sisters {
+    font-size: 13.5px; line-height: 1.6; color: rgba(255,246,240,0.86);
+    margin-bottom: 22px; max-width: 310px;
+  }
+  .brafit-sisters strong { color: #e8c88c; }
+  .brafit-actions {
+    width: 100%; display: flex; flex-direction: column; gap: 10px;
+  }
+  .brafit-actions .btn { width: 100%; justify-content: center; text-align: center; padding: 13px 16px; font-size: 12px; }
+  .brafit-actions .btn-p { background: #e5c692; color: #3c1826; }
+  .brafit-actions .btn-p:hover { background: #f2d8aa; }
+  .brafit-actions .btn-o { border-color: rgba(255,246,240,0.34); color: #fff6f0; background: rgba(255,255,255,0.06); }
+  .brafit-actions .btn-o:hover { background: rgba(255,255,255,0.14); border-color: #e5c692; }
+  .brafit-actions .btn-o:disabled { opacity: .45; cursor: not-allowed; }
+  .brafit-catalog-link {
+    margin-top: 6px;
+    background: none; border: 0; color: #e8c88c;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+  .brafit-catalog-link:hover { color: #fff8f0; }
+
+  @media (max-width: 860px) {
+    .brafit-card { grid-template-columns: 1fr; }
+    .brafit-inputs { text-align: left; }
+  }
   .visit-card-wrap { position: relative; max-width: 1100px; margin: 0 auto; }
   .visit-pin {
     position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
@@ -942,19 +1070,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* ===== ВІДГУКИ ===== */
   .reviews-section { padding: 20px 6vw 90px; text-align: center; }
-  .screenshot-reviews-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;
-    max-width: 1000px; margin: 0 auto 40px;
+  .reviews-counter {
+    max-width: 1120px; margin: -24px auto 20px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
+    color: var(--wine);
   }
+  .screenshot-reviews-grid {
+    display: flex; gap: 14px;
+    max-width: 1120px; margin: 0 auto 36px;
+    padding: 6px 4px 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(124,45,66,0.28) transparent;
+    align-items: stretch;
+  }
+  .screenshot-reviews-grid::-webkit-scrollbar { height: 6px; }
+  .screenshot-reviews-grid::-webkit-scrollbar-track { background: transparent; }
+  .screenshot-reviews-grid::-webkit-scrollbar-thumb { background: rgba(124,45,66,0.28); border-radius: 999px; }
   .review-frame {
-    padding: 10px; background: var(--paper); border: 1px solid var(--line);
+    flex: 0 0 260px;
+    scroll-snap-align: start;
+    padding: 8px; background: #fff; border: 1px solid var(--line);
     border-radius: 6px; box-shadow: 0 14px 34px rgba(33,18,25,0.1);
+    display: flex; align-items: center; justify-content: center;
     transition: transform .3s ease, box-shadow .3s ease;
   }
-  .review-frame:hover { transform: translateY(-6px); box-shadow: 0 22px 46px rgba(33,18,25,0.16); }
+  .review-frame:hover { transform: translateY(-4px); box-shadow: 0 20px 42px rgba(33,18,25,0.16); }
   .review-screen {
-    display: block; width: 100%; height: auto; cursor: zoom-in;
-    border-radius: 4px; border: 1.5px dashed rgba(172,138,78,0.5);
+    display: block; width: 100%; height: 340px; object-fit: contain; object-position: center; cursor: zoom-in;
+    border-radius: 4px; background: #faf6f4; border: none;
+  }
+  @media (max-width: 720px) {
+    .screenshot-reviews-grid { scrollbar-width: none; }
+    .screenshot-reviews-grid::-webkit-scrollbar { display: none; }
+    .review-frame { flex-basis: min(78vw, 280px); }
+    .review-screen { height: 300px; }
   }
   .text-google-blue { color: #4285f4; }
 </style>
@@ -990,6 +1143,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <input type="search" id="catalogSearchInput" class="catalog-search-input" placeholder="Пошук по каталогу: мереживо, піжама, чорний..." aria-label="Пошук по каталогу" autocomplete="off">
       <button type="button" id="catalogSearchClear" class="catalog-search-clear" aria-label="Очистити пошук" hidden>×</button>
     </div>
+    <a href="#bra-fitting" class="catalog-brafit-hint"><i class="fas fa-ruler" aria-hidden="true"></i> Не знаєте свій розмір? Онлайн-брафітинг ↓</a>
   </div>
 
   <div id="catalog-search-results" class="catalog-search-results" hidden></div>
@@ -1134,6 +1288,63 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
+<section class="brafit-section reveal" id="bra-fitting" aria-labelledby="brafit-title">
+  <div class="brafit-card">
+    <div class="brafit-inputs">
+      <div class="eyebrow"><span>Онлайн-брафітинг</span></div>
+      <h2 id="brafit-title">Онлайн-брафітинг за 15 секунд</h2>
+      <p class="brafit-sub">Вкажіть два заміри — підкажемо ваш орієнтовний розмір та паралельні варіанти.</p>
+
+      <details class="brafit-guide">
+        <summary>Як правильно зняти мірки?</summary>
+        <ul>
+          <li>Тримайте сантиметр строго горизонтально, щільно до тіла, без зайвої натяжки.</li>
+          <li>Обхват грудей вимірюйте по найбільш виступаючих точках у тонкому бюстгальтері без пуш-апу.</li>
+        </ul>
+      </details>
+
+      <div class="brafit-control">
+        <div class="brafit-control-head">
+          <label for="brafitUnderbust">Обхват під грудьми</label>
+          <span class="brafit-value"><span id="brafitUnderbustVal">75</span><small>см</small></span>
+        </div>
+        <div class="brafit-slider-row">
+          <button type="button" class="brafit-step-btn" data-brafit-step="underbust:-1" aria-label="Зменшити обхват під грудьми">−</button>
+          <input type="range" id="brafitUnderbust" class="brafit-range" min="63" max="112" step="1" value="75">
+          <button type="button" class="brafit-step-btn" data-brafit-step="underbust:1" aria-label="Збільшити обхват під грудьми">+</button>
+        </div>
+        <div class="brafit-scale" aria-hidden="true"><span>63 см</span><span>112 см</span></div>
+      </div>
+
+      <div class="brafit-control">
+        <div class="brafit-control-head">
+          <label for="brafitBust">Обхват грудей</label>
+          <span class="brafit-value"><span id="brafitBustVal">91</span><small>см</small></span>
+        </div>
+        <div class="brafit-slider-row">
+          <button type="button" class="brafit-step-btn" data-brafit-step="bust:-1" aria-label="Зменшити обхват грудей">−</button>
+          <input type="range" id="brafitBust" class="brafit-range" min="73" max="145" step="1" value="91">
+          <button type="button" class="brafit-step-btn" data-brafit-step="bust:1" aria-label="Збільшити обхват грудей">+</button>
+        </div>
+        <div class="brafit-scale" aria-hidden="true"><span>73 см</span><span>145 см</span></div>
+      </div>
+    </div>
+
+    <div class="brafit-result" aria-live="polite">
+      <span class="brafit-result-kicker">Ваш орієнтовний розмір</span>
+      <div class="brafit-size-badge" id="brafitSizeOutput">75C</div>
+      <div class="brafit-warning" id="brafitWarning" hidden></div>
+      <p class="brafit-sisters" id="brafitSistersOutput">Також може підійти залежно від крою: <strong>70D</strong> або <strong>80B</strong></p>
+
+      <div class="brafit-actions">
+        <a id="brafitViberBtn" href="viber://chat?number=%2B380507559456" target="_blank" rel="noopener" class="btn btn-p"><i class="fab fa-viber"></i> <span>Підібрати моделі у розмірі 75C у Viber</span></a>
+        <button type="button" id="brafitSaveBtn" class="btn btn-o"><i class="fas fa-heart"></i> Зберегти розмір для Примірочної</button>
+        <button type="button" id="brafitCatalogBtn" class="brafit-catalog-link">Дивитись бюстгальтери в каталозі →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="cert-section">
   <div class="cert-card">
     <div class="cert-image"><img src="img/certificate-07.webp" loading="lazy" alt="Подарунковий сертифікат МАНГО"></div>
@@ -1166,13 +1377,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="kicker-line"><span>Реальні враження</span></div>
   <h2 class="section-title" id="reviews-title">Що кажуть наші клієнти</h2>
   <p class="section-kicker">Реальні емоції дівчат, які вже обрали МАНГО. Гортайте скріншоти з нашого Direct та Viber.</p>
+  <p class="reviews-counter">20 живих відгуків · гортайте вбік та натискайте для збільшення</p>
 
-  <div class="screenshot-reviews-grid">
-    <div class="review-frame"><img src="img/reviews/1.jpg" loading="lazy" alt="Відгук клієнтки про білизну МАНГО" class="review-screen"></div>
-    <div class="review-frame"><img src="img/reviews/2.jpg" loading="lazy" alt="Відгук клієнтки про білизну МАНГО" class="review-screen"></div>
-    <div class="review-frame"><img src="img/reviews/3.jpg" loading="lazy" alt="Відгук клієнтки про білизну МАНГО" class="review-screen"></div>
-    <div class="review-frame"><img src="img/reviews/4.jpg" loading="lazy" alt="Відгук клієнтки про білизну МАНГО" class="review-screen"></div>
-    <div class="review-frame"><img src="img/reviews/5.jpg" loading="lazy" alt="Відгук клієнтки про білизну МАНГО" class="review-screen"></div>
+  <div class="screenshot-reviews-grid" role="list" aria-label="Скріншоти відгуків клієнток МАНГО">
+    <div class="review-frame" role="listitem"><img src="img/reviews/6.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/7.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/8.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/9.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/10.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/11.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/12.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/13.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/14.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/15.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/16.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/17.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/18.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/19.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/20.webp" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/1.jpg" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/2.jpg" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/3.jpg" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/4.jpg" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
+    <div class="review-frame" role="listitem"><img src="img/reviews/5.jpg" loading="lazy" decoding="async" alt="Відгук клієнтки МАНГО" class="review-screen"></div>
   </div>
 
   <div class="mango-review-royal" aria-labelledby="mango-review-royal-title">

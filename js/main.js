@@ -5,6 +5,7 @@
 
     let catalogData = [];
     const WISHLIST_STORAGE_KEY = 'mango_fitting_room';
+    const BRA_SIZE_STORAGE_KEY = 'mango_bra_size';
     const SITE_ORIGIN = 'https://mango-bilyzna.com.ua/';
     const VIBER_NUMBER_ENCODED = '%2B380507559456';
     const INSTAGRAM_URL = 'https://www.instagram.com/mango_olya_lingeri/';
@@ -381,7 +382,7 @@
             metaEl.hidden = isReview || parts.length === 0;
         }
 
-        const canNavigate = !isReview && activeModalItems.length > 1;
+        const canNavigate = activeModalItems.length > 1;
         if (prevBtn) prevBtn.hidden = !canNavigate;
         if (nextBtn) nextBtn.hidden = !canNavigate;
 
@@ -457,8 +458,10 @@
         activeModalIndex = (activeModalIndex + delta + activeModalItems.length) % activeModalItems.length;
         const nextItem = activeModalItems[activeModalIndex];
         renderModalProduct(nextItem);
-        const fullTitle = nextItem.category ? `${nextItem.title} · ${nextItem.category}` : nextItem.title;
-        track('product_quick_view', { product: fullTitle });
+        if (!nextItem.isReview) {
+            const fullTitle = nextItem.category ? `${nextItem.title} · ${nextItem.category}` : nextItem.title;
+            track('product_quick_view', { product: fullTitle });
+        }
     }
 
     function closeProductView() {
@@ -660,6 +663,14 @@
             });
         }
         if (sizeInput) {
+            try {
+                const savedSize = localStorage.getItem(BRA_SIZE_STORAGE_KEY);
+                if (savedSize && !sizeInput.value.trim()) {
+                    sizeInput.value = savedSize;
+                }
+            } catch (error) {
+                // ignore storage read errors
+            }
             sizeInput.addEventListener('input', updateFittingViberLink);
         }
         if (viberBtn) {
@@ -1235,6 +1246,148 @@
         }
     }
 
+    function bindBraFitCalculator() {
+        const underbustInput = $('#brafitUnderbust');
+        const bustInput = $('#brafitBust');
+        const underbustVal = $('#brafitUnderbustVal');
+        const bustVal = $('#brafitBustVal');
+        const sizeOutput = $('#brafitSizeOutput');
+        const warningEl = $('#brafitWarning');
+        const sistersEl = $('#brafitSistersOutput');
+        const viberBtn = $('#brafitViberBtn');
+        const saveBtn = $('#brafitSaveBtn');
+        const catalogBtn = $('#brafitCatalogBtn');
+
+        if (!underbustInput || !bustInput || underbustInput.dataset.eventsBound) {
+            return;
+        }
+
+        underbustInput.dataset.eventsBound = 'true';
+        const CUPS = ['AA', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+        const viberLabel = viberBtn ? $('span', viberBtn) : null;
+        let currentSize = '75C';
+
+        const recalculate = () => {
+            const underbust = Number(underbustInput.value);
+            const bust = Number(bustInput.value);
+
+            if (underbustVal) underbustVal.textContent = String(underbust);
+            if (bustVal) bustVal.textContent = String(bust);
+
+            const diff = bust - underbust;
+            const band = Math.min(110, Math.max(65, Math.round(underbust / 5) * 5));
+
+            if (diff < 10) {
+                currentSize = '';
+                if (sizeOutput) sizeOutput.textContent = '—';
+                if (warningEl) {
+                    warningEl.textContent = 'Обхват грудей має бути більшим за обхват під грудьми хоча б на 10 см';
+                    warningEl.hidden = false;
+                }
+                if (sistersEl) sistersEl.textContent = '';
+                if (saveBtn) saveBtn.disabled = true;
+                if (viberBtn) {
+                    viberBtn.href = buildViberUrl(`Добрий день! Допоможіть, будь ласка, визначити розмір бюстгальтера (під грудьми ${underbust} см, груди ${bust} см).`);
+                }
+                if (viberLabel) {
+                    viberLabel.textContent = 'Запитати підбір розміру у Viber';
+                }
+                return;
+            }
+
+            if (warningEl) warningEl.hidden = true;
+            if (saveBtn) saveBtn.disabled = false;
+
+            let cup = '';
+            let cupIndex = -1;
+            if (diff >= 32) {
+                cup = 'J+';
+            } else {
+                cupIndex = Math.floor((diff - 10) / 2);
+                cup = CUPS[cupIndex];
+            }
+
+            currentSize = `${band}${cup}`;
+            if (sizeOutput) sizeOutput.textContent = currentSize;
+
+            if (sistersEl) {
+                if (cup === 'J+') {
+                    sistersEl.textContent = 'У нас є великі чашки — напишіть Ользі, підберемо ідеальну посадку';
+                } else {
+                    const sisters = [];
+                    if (band - 5 >= 65 && cupIndex + 1 < CUPS.length) {
+                        sisters.push(`${band - 5}${CUPS[cupIndex + 1]}`);
+                    }
+                    if (band + 5 <= 110 && cupIndex - 1 >= 0) {
+                        sisters.push(`${band + 5}${CUPS[cupIndex - 1]}`);
+                    }
+                    if (sisters.length === 2) {
+                        sistersEl.innerHTML = `Також може підійти залежно від крою: <strong>${sisters[0]}</strong> або <strong>${sisters[1]}</strong>`;
+                    } else if (sisters.length === 1) {
+                        sistersEl.innerHTML = `Також може підійти залежно від крою: <strong>${sisters[0]}</strong>`;
+                    } else {
+                        sistersEl.textContent = '';
+                    }
+                }
+            }
+
+            const viberMessage = `Добрий день! Розрахувала свій розмір на сайті: ${currentSize} (під грудьми ${underbust} см, груди ${bust} см). Підкажіть, які моделі є в наявності?`;
+            if (viberBtn) {
+                viberBtn.href = buildViberUrl(viberMessage);
+            }
+            if (viberLabel) {
+                viberLabel.textContent = `Підібрати моделі у розмірі ${currentSize} у Viber`;
+            }
+        };
+
+        underbustInput.addEventListener('input', recalculate);
+        bustInput.addEventListener('input', recalculate);
+
+        $all('[data-brafit-step]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const [field, deltaStr] = btn.dataset.brafitStep.split(':');
+                const target = field === 'underbust' ? underbustInput : bustInput;
+                const delta = Number(deltaStr);
+                const min = Number(target.min);
+                const max = Number(target.max);
+                target.value = String(Math.min(max, Math.max(min, Number(target.value) + delta)));
+                recalculate();
+            });
+        });
+
+        if (viberBtn) {
+            viberBtn.addEventListener('click', () => {
+                track('brafit_viber_click', { size: currentSize || 'unknown' });
+            });
+        }
+
+        if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+                if (!currentSize) return;
+                try {
+                    localStorage.setItem(BRA_SIZE_STORAGE_KEY, currentSize);
+                } catch (error) {
+                    console.warn('Не вдалося зберегти розмір:', error);
+                }
+                const fittingInput = $('#fittingSizeInput');
+                if (fittingInput) {
+                    fittingInput.value = currentSize;
+                    updateFittingViberLink();
+                }
+                showToast(`Розмір ${currentSize} збережено для вашої Примірочної`);
+                track('brafit_save_size', { size: currentSize });
+            });
+        }
+
+        if (catalogBtn) {
+            catalogBtn.addEventListener('click', () => {
+                openCategory('bust');
+            });
+        }
+
+        recalculate();
+    }
+
     function init() {
         fetchCatalog();
         enhanceModalAccessibility();
@@ -1245,6 +1398,7 @@
         syncWishlistUI();
         bindYouTubeShorts();
         bindCertAmountSelector();
+        bindBraFitCalculator();
         updateShopLiveStatus();
         bindAnalytics();
         bindHistory();
@@ -1288,15 +1442,26 @@
     }
 })();
 
-// Логіка для збільшення фото відгуків
+// Логіка для збільшення та гортання фото відгуків
 document.addEventListener('DOMContentLoaded', () => {
-    const reviews = document.querySelectorAll('.review-screen');
+    const reviews = Array.from(document.querySelectorAll('.review-screen'));
+    const reviewItems = reviews.map((el, idx) => ({
+        src: el.getAttribute('src') || el.src,
+        title: `Відгук клієнтки (${idx + 1} / ${reviews.length})`,
+        category: '',
+        isReview: true
+    }));
 
-    reviews.forEach(img => {
+    reviews.forEach((img, index) => {
         img.style.cursor = 'zoom-in';
         img.addEventListener('click', () => {
             if (typeof window.openProductView === 'function') {
-                window.openProductView(img.src, 'Відгук клієнтки', '', { isReview: true });
+                const current = reviewItems[index];
+                window.openProductView(current.src, current.title, '', {
+                    isReview: true,
+                    items: reviewItems,
+                    index
+                });
             }
         });
     });

@@ -8,11 +8,19 @@ const baseDirectories = ['bust', 'img', 'sets', 'pajamas', 'swim', 'panties', 'h
 // Файли, які НЕ чіпаємо (лишаються як jpg)
 const skipFiles = ['favicon.jpg', 'logo_print.jpg'];
 
+// Папки, які НЕ чіпаємо (фото засновниці та скріншоти відгуків у .jpg, на які посилається index.html)
+const skipDirectories = ['img/founder', 'img/reviews'];
+
 let converted = 0;
 let failed = 0;
 
 async function processDirectory(dirPath) {
     if (!fs.existsSync(dirPath)) return;
+
+    const relDir = path.relative(__dirname, dirPath).replace(/\\/g, '/');
+    if (skipDirectories.includes(relDir)) {
+        return;
+    }
 
     const files = fs.readdirSync(dirPath);
 
