@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mango-static-2026-12-23';
-const DYNAMIC_CACHE_NAME = 'mango-dynamic-2026-12-23';
+const CACHE_NAME = 'mango-static-2026-12-24-v2';
+const DYNAMIC_CACHE_NAME = 'mango-dynamic-2026-12-24-v2';
 const STATIC_ASSETS = [
     './',
     './index.html',

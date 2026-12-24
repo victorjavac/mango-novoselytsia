@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>МАНГО — Генератор електронних сертифікатів</title>
+<link rel="icon" type="image/jpeg" href="favicon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --ink: #211219;
+    --paper: #FBF7F4;
+    --rose: #C99AA0;
+    --wine: #7C2D42;
+    --wine-deep: #5C1F31;
+    --gold: #AC8A4E;
+    --muted: #7A6871;
+    --line: rgba(33, 18, 25, 0.14);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 18px 14px 48px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding-bottom: 14px; margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 22px; color: var(--wine-deep); }
+  header span { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 18px; box-shadow: 0 12px 32px rgba(33, 18, 25, 0.07);
+    margin-bottom: 18px;
+  }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); margin-bottom: 7px;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg-btn, .amt-btn, .chip-btn {
+    font-family: 'Karla', sans-serif; cursor: pointer; transition: all .18s ease;
+  }
+  .seg-btn {
+    padding: 10px 10px; border-radius: 4px;
+    border: 1px solid rgba(124, 45, 66, 0.28); background: var(--paper); color: var(--ink);
+    font-size: 13px; font-weight: 700;
+  }
+  .seg-btn.active { background: var(--wine); border-color: var(--wine); color: var(--paper); }
+
+  .amounts { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+  .amt-btn {
+    padding: 7px 13px; border-radius: 999px;
+    border: 1px solid rgba(124, 45, 66, 0.28); background: var(--paper); color: var(--ink);
+    font-size: 13px; font-weight: 700;
+  }
+  .amt-btn.active { background: var(--wine); border-color: var(--wine); color: var(--paper); }
+
+  .input {
+    width: 100%; padding: 10px 12px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    font-family: 'Karla', sans-serif; font-size: 14px;
+  }
+  .input:focus { outline: none; border-color: var(--wine); background: #fff; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip-btn {
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px dashed rgba(172, 138, 78, 0.7); background: #fff; color: var(--muted);
+    font-size: 12px;
+  }
+  .chip-btn:hover { border-style: solid; border-color: var(--wine); color: var(--wine); }
+
+  .canvas-wrap {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px; box-shadow: 0 14px 36px rgba(33, 18, 25, 0.09);
+    margin-bottom: 14px;
+  }
+  canvas {
+    width: 100%; height: auto; display: block; border-radius: 6px;
+  }
+
+  .actions { display: grid; gap: 10px; }
+  .btn {
+    padding: 13px 18px; border-radius: 4px; border: none; cursor: pointer;
+    font-family: 'Karla', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%;
+  }
+  .btn-p { background: var(--wine); color: var(--paper); }
+  .btn-o { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn-gold { background: var(--paper); color: var(--wine-deep); border: 1px solid rgba(172, 138, 78, 0.7); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; z-index: 100;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: var(--ink); color: var(--paper);
+    border-top: 3px solid var(--gold); border-radius: 4px;
+    padding: 12px 18px; font-size: 13px; font-weight: 700;
+    box-shadow: 0 14px 34px rgba(33, 18, 25, 0.3);
+    transition: opacity .25s ease, transform .25s ease;
+    max-width: calc(100vw - 28px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 480px) {
+    .row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>МАНГО • Сертифікат</h1>
+    <span>Внутрішній генератор</span>
+  </header>
+
+  <section class="card" aria-label="Параметри сертифіката">
+    <div class="field">
+      <span class="label">Стиль картки</span>
+      <div class="seg-grid" id="styleGroup">
+        <button type="button" class="seg-btn active" data-style="wine">Винно-золотий</button>
+        <button type="button" class="seg-btn" data-style="cream">Кремово-золотий</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Номінал (₴)</span>
+      <div class="amounts" id="amountGroup">
+        <button type="button" class="amt-btn" data-amount="500">500 ₴</button>
+        <button type="button" class="amt-btn" data-amount="1000">1000 ₴</button>
+        <button type="button" class="amt-btn active" data-amount="1500">1500 ₴</button>
+        <button type="button" class="amt-btn" data-amount="2000">2000 ₴</button>
+      </div>
+      <input type="number" id="amountInput" class="input" min="100" max="50000" step="50" value="1500" inputmode="numeric" placeholder="Своя сума (грн)">
+    </div>
+
+    <div class="field">
+      <label class="label" for="recipientInput">Для кого (необов’язково)</label>
+      <input type="text" id="recipientInput" class="input" maxlength="40" placeholder="Наприклад: Для коханої Олени" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label class="label" for="greetingInput">Побажання (необов’язково)</label>
+      <input type="text" id="greetingInput" class="input" maxlength="90" placeholder="Коротке побажання..." autocomplete="off">
+      <div class="chips" id="greetingChips">
+        <button type="button" class="chip-btn" data-text="Обирай те, що до душі">Обирай те, що до душі</button>
+        <button type="button" class="chip-btn" data-text="Для твоєї ніжності та комфорту">Для твоєї ніжності та комфорту</button>
+        <button type="button" class="chip-btn" data-text="Зі святами! Без обмежень у виборі">Зі святами! Без обмежень у виборі</button>
+      </div>
+    </div>
+
+    <div class="field row-2">
+      <div>
+        <label class="label" for="codeInput">Код сертифіката</label>
+        <input type="text" id="codeInput" class="input" maxlength="20" autocomplete="off">
+      </div>
+      <div>
+        <label class="label" for="dateInput">Дата видачі</label>
+        <input type="text" id="dateInput" class="input" maxlength="12" autocomplete="off">
+      </div>
+    </div>
+  </section>
+
+  <section class="canvas-wrap" aria-label="Прев’ю PNG">
+    <canvas id="certCanvas" width="1200" height="760"></canvas>
+  </section>
+
+  <section class="actions">
+    <button type="button" id="shareBtn" class="btn btn-p"><i class="fas fa-share-nodes"></i> Поділитися картинкою</button>
+    <button type="button" id="downloadBtn" class="btn btn-o"><i class="fas fa-download"></i> Завантажити PNG</button>
+    <button type="button" id="copyRowBtn" class="btn btn-gold"><i class="fas fa-table"></i> Скопіювати рядок для Google Таблиці</button>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const COUNTER_KEY = 'mango_cert_counter_26';
+  const canvas = document.getElementById('certCanvas');
+  const ctx = canvas.getContext('2d');
+  const styleGroup = document.getElementById('styleGroup');
+  const amountGroup = document.getElementById('amountGroup');
+  const amountInput = document.getElementById('amountInput');
+  const recipientInput = document.getElementById('recipientInput');
+  const greetingInput = document.getElementById('greetingInput');
+  const greetingChips = document.getElementById('greetingChips');
+  const codeInput = document.getElementById('codeInput');
+  const dateInput = document.getElementById('dateInput');
+  const shareBtn = document.getElementById('shareBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const copyRowBtn = document.getElementById('copyRowBtn');
+  const toastEl = document.getElementById('toast');
+
+  let currentStyle = 'wine';
+  let toastTimer = null;
+
+  const showToast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  };
+
+  const pad3 = (n) => String(n).padStart(3, '0');
+  const formatToday = () => {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  };
+
+  const getNextCounter = () => {
+    try {
+      const val = parseInt(localStorage.getItem(COUNTER_KEY) || '1', 10);
+      return Number.isFinite(val) && val >= 1 ? val : 1;
+    } catch {
+      return 1;
+    }
+  };
+
+  const bumpCounterIfAuto = () => {
+    const m = /^MNG-26-(\d+)$/i.exec(codeInput.value.trim());
+    if (!m) return;
+    const used = parseInt(m[1], 10);
+    if (!Number.isFinite(used)) return;
+    const next = Math.max(getNextCounter(), used + 1);
+    try {
+      localStorage.setItem(COUNTER_KEY, String(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const formatAmount = (val) => {
+    const num = parseInt(String(val).replace(/\D/g, ''), 10);
+    if (!Number.isFinite(num) || num <= 0) return 'На обрану суму';
+    return `${String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₴`;
+  };
+
+  const wrapLines = (context, text, maxWidth, maxLines) => {
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? `${current} ${w}` : w;
+      if (context.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = w;
+        if (lines.length === maxLines - 1) break;
+      }
+    }
+    if (current && lines.length < maxLines) lines.push(current);
+    return lines;
+  };
+
+  const drawCert = () => {
+    const W = canvas.width;
+    const H = canvas.height;
+    const isWine = currentStyle === 'wine';
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (isWine) {
+      bg.addColorStop(0, '#5C1F31');
+      bg.addColorStop(0.55, '#3E1220');
+      bg.addColorStop(1, '#541B2D');
+    } else {
+      bg.addColorStop(0, '#FBF7F4');
+      bg.addColorStop(0.6, '#F4EAE1');
+      bg.addColorStop(1, '#EFE2D5');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial glow
+    const glow = ctx.createRadialGradient(W * 0.82, H * 0.18, 20, W * 0.82, H * 0.18, 460);
+    glow.addColorStop(0, isWine ? 'rgba(172, 138, 78, 0.24)' : 'rgba(201, 154, 160, 0.22)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Double thin gold frame
+    ctx.strokeStyle = isWine ? 'rgba(232, 200, 140, 0.65)' : 'rgba(172, 138, 78, 0.75)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = isWine ? 'rgba(232, 200, 140, 0.35)' : 'rgba(172, 138, 78, 0.45)';
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+
+    // Top logo & badge
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isWine ? '#E8C88C' : '#7C2D42';
+    ctx.font = '600 28px "Fraunces", Georgia, serif';
+    ctx.fillText('МАНГО  •  БУТИК ЖІНОЧОЇ БІЛИЗНИ', W / 2, 114);
+
+    // Badge pill
+    const badgeText = 'ЕЛЕКТРОННИЙ ПОДАРУНКОВИЙ СЕРТИФІКАТ';
+    ctx.font = '700 16px "Karla", Arial, sans-serif';
+    const bw = ctx.measureText(badgeText).width + 48;
+    const bx = (W - bw) / 2;
+    const by = 140;
+    ctx.fillStyle = isWine ? 'rgba(232, 200, 140, 0.14)' : 'rgba(124, 45, 66, 0.08)';
+    ctx.strokeStyle = isWine ? 'rgba(232, 200, 140, 0.45)' : 'rgba(124, 45, 66, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, 36, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isWine ? '#F3D8A3' : '#7C2D42';
+    ctx.fillText(badgeText, W / 2, by + 24);
+
+    // Amount
+    const amountText = formatAmount(amountInput.value);
+    ctx.fillStyle = isWine ? '#F7E1B5' : '#5C1F31';
+    ctx.font = '600 108px "Fraunces", Georgia, serif';
+    ctx.fillText(amountText, W / 2, 336);
+
+    // Divider line
+    ctx.strokeStyle = isWine ? 'rgba(232, 200, 140, 0.42)' : 'rgba(172, 138, 78, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 120, 372);
+    ctx.lineTo(W / 2 + 120, 372);
+    ctx.stroke();
+
+    // Recipient & greeting
+    let yCursor = 432;
+    const recipient = recipientInput.value.trim();
+    if (recipient) {
+      ctx.fillStyle = isWine ? '#FBF7F4' : '#211219';
+      ctx.font = '700 30px "Karla", Arial, sans-serif';
+      const label = /^для\b/i.test(recipient) ? recipient : `Для: ${recipient}`;
+      ctx.fillText(label, W / 2, yCursor);
+      yCursor += 56;
+    }
+
+    const greeting = greetingInput.value.trim();
+    if (greeting) {
+      ctx.fillStyle = isWine ? 'rgba(251, 247, 244, 0.9)' : '#5C1F31';
+      ctx.font = 'italic 400 28px "Fraunces", Georgia, serif';
+      const lines = wrapLines(ctx, `«${greeting}»`, W - 200, 2);
+      for (const line of lines) {
+        ctx.fillText(line, W / 2, yCursor);
+        yCursor += 40;
+      }
+    }
+
+    // Bottom info band
+    ctx.strokeStyle = isWine ? 'rgba(232, 200, 140, 0.3)' : 'rgba(172, 138, 78, 0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(84, H - 156);
+    ctx.lineTo(W - 84, H - 156);
+    ctx.stroke();
+
+    const code = codeInput.value.trim() || `MNG-26-${pad3(getNextCounter())}`;
+    const issueDate = dateInput.value.trim() || formatToday();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = isWine ? '#F7E1B5' : '#5C1F31';
+    ctx.font = '700 26px "Karla", Arial, sans-serif';
+    ctx.fillText(`Код: ${code}`, 88, H - 110);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = isWine ? 'rgba(251, 247, 244, 0.85)' : '#7A6871';
+    ctx.font = '600 20px "Karla", Arial, sans-serif';
+    ctx.fillText(`Видано: ${issueDate}  •  Термін дії не обмежений`, W - 88, H - 112);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isWine ? 'rgba(232, 200, 140, 0.8)' : '#7A6871';
+    ctx.font = '600 18px "Karla", Arial, sans-serif';
+    ctx.fillText('Новоселиця  •  mango-bilyzna.com.ua  •  @mango_olya_lingeri', W / 2, H - 64);
+  };
+
+  const toPngBlob = () => new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+
+  const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const copyTextSafe = async (text) => {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // fallback below
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  };
+
+  // Init defaults
+  codeInput.value = `MNG-26-${pad3(getNextCounter())}`;
+  dateInput.value = formatToday();
+
+  styleGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    currentStyle = btn.dataset.style;
+    styleGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    drawCert();
+  });
+
+  amountGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.amt-btn');
+    if (!btn) return;
+    amountInput.value = btn.dataset.amount;
+    amountGroup.querySelectorAll('.amt-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    drawCert();
+  });
+
+  amountInput.addEventListener('input', () => {
+    amountGroup.querySelectorAll('.amt-btn').forEach((b) => b.classList.toggle('active', b.dataset.amount === amountInput.value.trim()));
+    drawCert();
+  });
+
+  [recipientInput, greetingInput, codeInput, dateInput].forEach((el) => {
+    el.addEventListener('input', drawCert);
+  });
+
+  greetingChips.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip-btn');
+    if (!chip) return;
+    greetingInput.value = chip.dataset.text;
+    drawCert();
+  });
+
+  shareBtn.addEventListener('click', async () => {
+    drawCert();
+    const code = (codeInput.value.trim() || 'MNG').replace(/[^A-Za-z0-9_-]/g, '');
+    const filename = `MANGO-cert-${code}.png`;
+    const blob = await toPngBlob();
+    if (!blob) return;
+    const file = new File([blob], filename, { type: 'image/png' });
+    bumpCounterIfAuto();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Сертифікат МАНГО' });
+        showToast('Сертифікат готовий до відправки');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    downloadBlob(blob, filename);
+    showToast(`Збережено ${filename}`);
+  });
+
+  downloadBtn.addEventListener('click', async () => {
+    drawCert();
+    const code = (codeInput.value.trim() || 'MNG').replace(/[^A-Za-z0-9_-]/g, '');
+    const filename = `MANGO-cert-${code}.png`;
+    const blob = await toPngBlob();
+    if (!blob) return;
+    bumpCounterIfAuto();
+    downloadBlob(blob, filename);
+    showToast(`Завантажено ${filename}`);
+  });
+
+  copyRowBtn.addEventListener('click', async () => {
+    const code = codeInput.value.trim() || `MNG-26-${pad3(getNextCounter())}`;
+    const date = dateInput.value.trim() || formatToday();
+    const amount = formatAmount(amountInput.value);
+    const recipient = recipientInput.value.trim() || '—';
+    const row = `${code}\t${date}\t${amount}\t${recipient}\tАктивний`;
+    await copyTextSafe(row);
+    showToast('Рядок для Google Таблиці скопійовано');
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(drawCert);
+  }
+  drawCert();
+})();
+</script>
+</body>
+</html>

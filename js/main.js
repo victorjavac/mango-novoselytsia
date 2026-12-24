@@ -684,12 +684,14 @@
         }
         if (instaBtn) {
             instaBtn.addEventListener('click', () => {
-                copyTextSafe(buildWishlistMessage());
-                showToast('Список скопійовано — просто вставте в Direct');
-                track('wishlist_copy_insta', {
+                const params = {
                     count: wishlistItems.length,
                     has_size: Boolean(sizeInput && sizeInput.value.trim())
-                });
+                };
+                copyTextSafe(buildWishlistMessage());
+                showToast('Текст скопійовано — вставте його в Direct');
+                track('fitting_instagram_click', params);
+                track('wishlist_copy_insta', params);
             });
         }
         if (clearBtn) {
@@ -1169,43 +1171,227 @@
         }
 
         group.dataset.eventsBound = 'true';
-        const labelEl = $('span', orderBtn);
-        const buttons = $all('.cert-amount-btn', group);
+        const formatGroup = $('.cert-formats');
+        const viewToggle = $('.cert-view-toggle');
+        const previewCard = $('#certPreviewCard');
+        const livePhoto = $('#certLivePhoto');
+        const previewFormat = $('#certPreviewFormat');
+        const previewAmount = $('#certPreviewAmount');
+        const previewRecipient = $('#certPreviewRecipient');
+        const previewGreeting = $('#certPreviewGreeting');
+        const customWrap = $('#certCustomWrap');
+        const customInput = $('#certCustomAmount');
+        const recipientInput = $('#certRecipientInput');
+        const greetingInput = $('#certGreetingInput');
+        const chipsGroup = $('.cert-chips');
+        const instaBtn = $('#certInstaBtn');
 
-        const applyAmount = amount => {
-            const isCustom = amount === 'Інша сума';
-            const message = isCustom
-                ? 'Хочу замовити подарунковий сертифікат МАНГО'
-                : `Хочу замовити подарунковий сертифікат МАНГО на ${amount}`;
+        const amountButtons = $all('.cert-amount-btn', group);
+        const formatButtons = formatGroup ? $all('.cert-format-btn', formatGroup) : [];
+        const viewButtons = viewToggle ? $all('.cert-view-btn', viewToggle) : [];
 
-            orderBtn.href = `viber://chat?number=%2B380507559456&text=${encodeURIComponent(message)}`;
-            if (labelEl) {
-                labelEl.textContent = isCustom
-                    ? 'Замовити сертифікат у Viber'
-                    : `Замовити сертифікат на ${amount} у Viber`;
-            }
+        const state = {
+            format: 'electronic',
+            selectedAmount: '1500 ₴',
+            customAmount: '',
+            recipient: '',
+            greeting: ''
         };
+
+        const formatNumber = num => String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+        const getDisplayAmount = () => {
+            if (state.selectedAmount !== 'Інша сума') {
+                const digits = parseInt(state.selectedAmount.replace(/\D/g, ''), 10);
+                return Number.isFinite(digits) ? `${formatNumber(digits)} ₴` : state.selectedAmount;
+            }
+            const parsed = parseInt(state.customAmount, 10);
+            if (Number.isFinite(parsed) && parsed >= 300 && parsed <= 20000) {
+                return `${formatNumber(parsed)} ₴`;
+            }
+            return 'На обрану суму';
+        };
+
+        const getFormatMeta = () => state.format === 'envelope'
+            ? { badge: 'Фірмовий конверт • Новоселиця / НП', text: 'У фірмовому конверті (Новоселиця / Нова Пошта)' }
+            : { badge: 'Електронний • за 5 хв', text: 'Електронний (за 5 хв)' };
+
+        const getTrackingParams = () => ({
+            amount: getDisplayAmount(),
+            format: state.format,
+            has_recipient: Boolean(state.recipient.trim()),
+            has_greeting: Boolean(state.greeting.trim())
+        });
+
+        const buildCertMessage = () => {
+            const amountLabel = getDisplayAmount();
+            const fmt = getFormatMeta();
+            const lines = [
+                amountLabel === 'На обрану суму'
+                    ? 'Добрий день! Хочу замовити подарунковий сертифікат МАНГО на індивідуальну суму.'
+                    : `Добрий день! Хочу замовити подарунковий сертифікат МАНГО на ${amountLabel}.`,
+                `Формат: ${fmt.text}.`
+            ];
+            const rec = state.recipient.trim();
+            if (rec) {
+                lines.push(`Для кого: ${rec}.`);
+            }
+            const greet = state.greeting.trim();
+            if (greet) {
+                lines.push(`Побажання: «${greet}».`);
+            }
+            return lines.join('\n');
+        };
+
+        const copyTextSafe = async text => {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch {
+                    // Fallback below
+                }
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch {
+                copied = false;
+            }
+            document.body.removeChild(ta);
+            return copied;
+        };
+
+        const renderCert = () => {
+            const amountLabel = getDisplayAmount();
+            const fmt = getFormatMeta();
+
+            if (previewCard) {
+                previewCard.dataset.format = state.format;
+            }
+            if (previewFormat) {
+                previewFormat.textContent = fmt.badge;
+            }
+            if (previewAmount) {
+                previewAmount.textContent = amountLabel;
+            }
+            if (previewRecipient) {
+                const rec = state.recipient.trim();
+                previewRecipient.textContent = rec ? `Для: ${rec}` : '';
+                previewRecipient.hidden = !rec;
+            }
+            if (previewGreeting) {
+                const greet = state.greeting.trim();
+                previewGreeting.textContent = greet ? `«${greet}»` : '';
+                previewGreeting.hidden = !greet;
+            }
+            if (customWrap) {
+                customWrap.hidden = state.selectedAmount !== 'Інша сума';
+            }
+
+            orderBtn.href = buildViberUrl(buildCertMessage());
+        };
+
+        if (formatGroup) {
+            formatGroup.addEventListener('click', event => {
+                const btn = event.target.closest('.cert-format-btn');
+                if (!btn || !btn.dataset.format) return;
+                state.format = btn.dataset.format;
+                formatButtons.forEach(item => {
+                    const active = item === btn;
+                    item.classList.toggle('active', active);
+                    item.setAttribute('aria-pressed', String(active));
+                });
+                renderCert();
+                track('cert_format_select', { format: state.format });
+            });
+        }
 
         group.addEventListener('click', event => {
             const btn = event.target.closest('.cert-amount-btn');
-            if (!btn) {
-                return;
-            }
-
-            const { amount } = btn.dataset;
-            if (!amount) {
-                return;
-            }
-
-            buttons.forEach(item => {
-                const isSelected = item === btn;
-                item.classList.toggle('active', isSelected);
-                item.setAttribute('aria-pressed', String(isSelected));
+            if (!btn || !btn.dataset.amount) return;
+            state.selectedAmount = btn.dataset.amount;
+            amountButtons.forEach(item => {
+                const active = item === btn;
+                item.classList.toggle('active', active);
+                item.setAttribute('aria-pressed', String(active));
             });
-
-            applyAmount(amount);
-            track('cert_amount_select', { amount });
+            renderCert();
+            if (state.selectedAmount === 'Інша сума' && customInput) {
+                customInput.focus();
+            }
+            track('cert_amount_select', getTrackingParams());
         });
+
+        if (customInput) {
+            customInput.addEventListener('input', () => {
+                state.customAmount = customInput.value;
+                renderCert();
+            });
+        }
+
+        if (recipientInput) {
+            recipientInput.addEventListener('input', () => {
+                state.recipient = recipientInput.value;
+                renderCert();
+            });
+        }
+
+        if (greetingInput) {
+            greetingInput.addEventListener('input', () => {
+                state.greeting = greetingInput.value;
+                renderCert();
+            });
+        }
+
+        if (chipsGroup && greetingInput) {
+            chipsGroup.addEventListener('click', event => {
+                const chip = event.target.closest('.cert-chip-btn');
+                if (!chip || !chip.dataset.greeting) return;
+                greetingInput.value = chip.dataset.greeting;
+                state.greeting = chip.dataset.greeting;
+                renderCert();
+            });
+        }
+
+        if (viewToggle && previewCard && livePhoto) {
+            viewToggle.addEventListener('click', event => {
+                const btn = event.target.closest('.cert-view-btn');
+                if (!btn || !btn.dataset.view) return;
+                const showPhoto = btn.dataset.view === 'photo';
+                previewCard.hidden = showPhoto;
+                livePhoto.hidden = !showPhoto;
+                viewButtons.forEach(item => {
+                    const active = item === btn;
+                    item.classList.toggle('active', active);
+                    item.setAttribute('aria-pressed', String(active));
+                });
+            });
+        }
+
+        orderBtn.addEventListener('click', () => {
+            renderCert();
+            track('certificate_banner_viber_click', getTrackingParams());
+        });
+
+        if (instaBtn) {
+            instaBtn.addEventListener('click', async () => {
+                const msg = buildCertMessage();
+                await copyTextSafe(msg);
+                showToast('Текст замовлення скопійовано — вставте його в Direct');
+                track('cert_instagram_click', getTrackingParams());
+                window.open(INSTAGRAM_URL, '_blank', 'noopener');
+            });
+        }
+
+        renderCert();
     }
 
     function updateShopLiveStatus() {
@@ -1332,6 +1518,7 @@
             }
 
             const viberMessage = `Добрий день! Розрахувала свій розмір на сайті: ${currentSize} (під грудьми ${underbust} см, груди ${bust} см). Підкажіть, які моделі є в наявності?`;
+            currentViberMessage = viberMessage;
             if (viberBtn) {
                 viberBtn.href = buildViberUrl(viberMessage);
             }
@@ -1355,9 +1542,22 @@
             });
         });
 
+        const brafitInstaBtn = $('#brafitInstaBtn');
+        let currentViberMessage = '';
+
         if (viberBtn) {
             viberBtn.addEventListener('click', () => {
                 track('brafit_viber_click', { size: currentSize || 'unknown' });
+            });
+        }
+
+        if (brafitInstaBtn) {
+            brafitInstaBtn.addEventListener('click', () => {
+                const msg = currentViberMessage || `Добрий день! Розрахувала свій розмір на сайті: ${currentSize || '75C'}. Підкажіть, які моделі є в наявності?`;
+                copyTextSafe(msg);
+                showToast('Текст скопійовано — вставте його в Direct');
+                track('brafit_instagram_click', { size: currentSize || 'unknown' });
+                window.open(INSTAGRAM_URL, '_blank', 'noopener');
             });
         }
 
